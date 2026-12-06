@@ -888,7 +888,7 @@ purchaseSaved:"Purchase saved", returnSaved:"Return saved", partySaved:"Party sa
 accountSaved:"Account saved", insufficientStock:"Not enough stock",
 outOfStock:"Out of stock", stockLeft:"in stock", qty:"Qty", rate:"Rate", item:"Item",
 items:"Items", remove:"Remove", clear:"Clear", customerInfo:"Customer Information",
-walkIn:"Walk-in Customer", dueReminder:"Due Reminder", reminder:"Reminder", overdue:"Overdue",
+walkIn:"Walk-in Customer", soldBy:"Sold by", dueReminder:"Due Reminder", reminder:"Reminder", overdue:"Overdue",
 upcoming:"Upcoming", stockReport:"Stock Report", lowStockItems:"Low Stock Items",
 expiringItems:"Expiring Items", topProducts:"Top Products",
 paymentBreakdown:"Payment Breakdown", noBusiness:"No business profile yet",
@@ -911,7 +911,7 @@ dueAmount:"Due Amount", payDue:"Pay Due", receivePayment:"Receive Payment", payP
 accountType:"Account Type", searchProduct:"Search product by name / barcode",
 allCategories:"All Categories", addNew:"Add New", download:"Download", upload:"Upload",
 dataBackup:"Data Backup", backupNote:"All data is stored on this device. Export a backup file regularly.",
-importNote:"Importing will replace all current data. Continue?", imported:"Backup imported",
+merge:"Merge Backup", mergeNote:"Merge another device's backup into this one? Existing data stays; only new records are added. Nothing is deleted.", merged:"Merged", records:"new records", importNote:"Importing will replace all current data. Continue?", imported:"Backup imported",
 invalidFile:"Invalid backup file", dashboardNote:"Business overview at a glance",
 privacyOn:"Privacy mode is ON — amounts are hidden", privacyOff:"Privacy mode is OFF",
 staffPermissionNote:"Staff can only sell unless extra permissions are granted",
@@ -1064,7 +1064,7 @@ purchaseSaved:"ক্রয় সেভ হয়েছে", returnSaved:"ফ�
 accountSaved:"অ্যাকাউন্ট সেভ হয়েছে", insufficientStock:"পর্যাপ্ত স্টক নেই",
 outOfStock:"স্টক নেই", stockLeft:"স্টকে আছে", qty:"পরিমাণ", rate:"রেট", item:"আইটেম",
 items:"আইটেম", remove:"রিমুভ", clear:"ক্লিয়ার", customerInfo:"কাস্টমারের তথ্য",
-walkIn:"সাধারণ ক্রেতা", dueReminder:"বাকির রিমাইন্ডার", reminder:"রিমাইন্ডার", overdue:"মেয়াদোত্তীর্ণ",
+walkIn:"সাধারণ ক্রেতা", soldBy:"বিক্রয়কারী", dueReminder:"বাকির রিমাইন্ডার", reminder:"রিমাইন্ডার", overdue:"মেয়াদোত্তীর্ণ",
 upcoming:"আসন্ন", stockReport:"স্টক রিপোর্ট", lowStockItems:"কম স্টকের পণ্য",
 expiringItems:"মেয়াদ শেষ হওয়ার পণ্য", topProducts:"সর্বাধিক বিক্রীত পণ্য",
 paymentBreakdown:"পেমেন্ট বিশ্লেষণ", noBusiness:"কোন ব্যবসা প্রোফাইল নেই",
@@ -1087,7 +1087,7 @@ dueAmount:"বাকির পরিমাণ", payDue:"বাকি পরি�
 accountType:"অ্যাকাউন্টের ধরন", searchProduct:"নাম / বারকোড দিয়ে পণ্য খুঁজুন",
 allCategories:"সকল ক্যাটাগরি", addNew:"নতুন যোগ", download:"ডাউনলোড", upload:"আপলোড",
 dataBackup:"ডাটা ব্যাকআপ", backupNote:"সব তথ্য এই ডিভাইসে সংরক্ষিত। নিয়মিত ব্যাকআপ ফাইল এক্সপোর্ট করুন।",
-importNote:"ইমপোর্ট করলে বর্তমান সব তথ্য প্রতিস্থাপিত হবে। চালিয়ে যাবেন?", imported:"ব্যাকআপ ইমপোর্ট হয়েছে",
+merge:"ব্যাকআপ মার্জ করুন", mergeNote:"অন্য ডিভাইসের ব্যাকআপ এই ডিভাইসে মার্জ করবেন? বর্তমান তথ্য মুছে যাবে না — শুধু নতুন রেকর্ড যোগ হবে।", merged:"মার্জ সম্পন্ন", records:"টি নতুন রেকর্ড", importNote:"ইমপোর্ট করলে বর্তমান সব তথ্য প্রতিস্থাপিত হবে। চালিয়ে যাবেন?", imported:"ব্যাকআপ ইমপোর্ট হয়েছে",
 invalidFile:"ভুল ব্যাকআপ ফাইল", dashboardNote:"এক নজরে ব্যবসার সারসংক্ষেপ",
 privacyOn:"প্রাইভেসি মোড চালু — টাকার পরিমাণ লুকানো", privacyOff:"প্রাইভেসি মোড বন্ধ",
 staffPermissionNote:"অতিরিক্ত পারমিশন না দিলে স্টাফ শুধু বিক্রয় করতে পারবে",
@@ -2511,12 +2511,12 @@ function viewSales() {
     `<button class="btn" data-act="go" data-view="pos">🧾 ${esc(t('pos'))}</button>`)}
   <div class="card">
     ${rows.length ? `<div class="table-wrap"><table class="tbl">
-      <thead><tr><th>${esc(t('invoiceNo'))}</th><th>${esc(t('date'))}</th><th>${esc(t('customer'))}</th>
+      <thead><tr><th>${esc(t('invoiceNo'))}</th><th>${esc(t('date'))}</th><th>${esc(t('customer'))}</th>${mine ? '' : `<th>${esc(t('soldBy'))}</th>`}
       <th class="r">${esc(t('total'))}</th><th class="r">${esc(t('paid'))}</th><th class="r">${esc(t('due'))}</th><th class="c">${esc(t('actions'))}</th></tr></thead>
       <tbody>${rows.map(s => `<tr>
         <td class="mono">${esc(s.invoiceNo)}</td>
         <td>${new Date(s.date).toLocaleDateString()}</td>
-        <td>${esc(s.customerName || t('walkIn'))}</td>
+        <td>${esc(s.customerName || t('walkIn'))}</td>${mine ? '' : `<td>${esc(s.userName || '—')}</td>`}
         <td class="r">${esc(hideAmt(s.total))}</td><td class="r">${esc(hideAmt(s.paid))}</td>
         <td class="r ${saleDue(s) > 0 ? 'danger-text' : ''}">${esc(hideAmt(saleDue(s)))}</td>
         <td class="c nowrap">
@@ -2887,6 +2887,7 @@ function viewSettings() {
       <p class="hint">${esc(t('backupNote'))}</p>
       <div class="row">
         <button class="btn" data-act="exportBackup">⬇ ${esc(t('export'))}</button>
+        ${isAdmin() ? `<button class="btn ghost" data-act="mergeBackup">🔀 ${esc(t('merge'))}</button>` : ''}
         ${isAdmin() ? `<button class="btn ghost" data-act="importBackup">⬆ ${esc(t('import'))}</button>` : ''}
       </div>
       <div class="row" style="margin-top:12px">
@@ -3160,7 +3161,8 @@ document.addEventListener('click', e => {
       dbSave(); render(); notifModal(); toast(t('pwRequestRejected'));
     },
     exportBackup() { exportBackup(); },
-    importBackup() { if (!isAdmin()) return toast(t('noPermission'), 'err'); importBackup(); }
+    importBackup() { if (!isAdmin()) return toast(t('noPermission'), 'err'); importBackup(); },
+    mergeBackup() { if (!isAdmin()) return toast(t('noPermission'), 'err'); mergeBackup(); }
   };
   if (acts[act]) { e.preventDefault(); acts[act](); }
 });
@@ -3484,6 +3486,151 @@ function importBackup() {
     } catch (e) { toast(t('invalidFile'), 'err'); }
   });
 }
+/* ---------- merge another device's backup (nothing is deleted) ---------- */
+function mergeBackup() {
+  pickFile(txt => {
+    try {
+      const d = JSON.parse(txt);
+      const src = d.db || d;
+      if (!src || !Array.isArray(src.users)) throw new Error('bad');
+      confirmDialog(t('mergeNote'), () => {
+        const res = mergeDB(src);
+        dbSave(); render();
+        toast(`${t('merged')} \u2014 ${res.added} ${t('records')}`);
+      }, false);
+    } catch (e) { toast(t('invalidFile'), 'err'); }
+  });
+}
+
+function mergeDB(src) {
+  const key = s => String(s == null ? '' : s).trim().toLowerCase();
+  const idMap = { business: {}, user: {}, category: {}, unit: {}, account: {}, party: {}, product: {} };
+  let added = 0;
+
+  /* businesses — same id or same name */
+  (src.businesses || []).forEach(b => {
+    const ex = DB.businesses.find(x => x.id === b.id) || DB.businesses.find(x => key(x.name) === key(b.name));
+    if (!ex) { DB.businesses.push(b); idMap.business[b.id] = b.id; added++; }
+    else idMap.business[b.id] = ex.id;
+  });
+
+  /* users — same id or same mobile number */
+  (src.users || []).forEach(u => {
+    const ex = DB.users.find(x => x.id === u.id) || DB.users.find(x => key(x.mobile) === key(u.mobile));
+    if (!ex) { DB.users.push(u); idMap.user[u.id] = u.id; added++; }
+    else idMap.user[u.id] = ex.id;
+  });
+
+  /* categories — same business + type + english name */
+  (src.categories || []).forEach(c => {
+    const bid = idMap.business[c.businessId] || c.businessId;
+    const ex = DB.categories.find(x => x.id === c.id) ||
+      DB.categories.find(x => x.businessId === bid && (x.type || 'product') === (c.type || 'product') && key(x.en) === key(c.en));
+    if (!ex) { DB.categories.push(Object.assign({}, c, { businessId: bid })); idMap.category[c.id] = c.id; added++; }
+    else idMap.category[c.id] = ex.id;
+  });
+
+  /* units */
+  (src.units || []).forEach(u => {
+    const bid = idMap.business[u.businessId] || u.businessId;
+    const ex = DB.units.find(x => x.id === u.id) || DB.units.find(x => x.businessId === bid && key(x.name) === key(u.name));
+    if (!ex) { DB.units.push(Object.assign({}, u, { businessId: bid })); idMap.unit[u.id] = u.id; added++; }
+    else idMap.unit[u.id] = ex.id;
+  });
+
+  /* accounts */
+  (src.accounts || []).forEach(a => {
+    const bid = idMap.business[a.businessId] || a.businessId;
+    const ex = DB.accounts.find(x => x.id === a.id) || DB.accounts.find(x => x.businessId === bid && key(x.name) === key(a.name));
+    if (!ex) { DB.accounts.push(Object.assign({}, a, { businessId: bid })); idMap.account[a.id] = a.id; added++; }
+    else idMap.account[a.id] = ex.id;
+  });
+
+  /* parties */
+  (src.parties || []).forEach(p => {
+    const bid = idMap.business[p.businessId] || p.businessId;
+    const ex = DB.parties.find(x => x.id === p.id) ||
+      DB.parties.find(x => x.businessId === bid && key(x.name) === key(p.name) && key(x.mobile) === key(p.mobile));
+    if (!ex) { DB.parties.push(Object.assign({}, p, { businessId: bid })); idMap.party[p.id] = p.id; added++; }
+    else idMap.party[p.id] = ex.id;
+  });
+
+  /* products — same id, same barcode, or same name inside the business.
+     A product that already exists here keeps THIS device's stock (authoritative). */
+  const newProducts = {};
+  (src.products || []).forEach(p => {
+    const bid = idMap.business[p.businessId] || p.businessId;
+    const ex = DB.products.find(x => x.id === p.id) ||
+      (p.barcode ? DB.products.find(x => x.businessId === bid && key(x.barcode) === key(p.barcode)) : null) ||
+      DB.products.find(x => x.businessId === bid && key(x.name) === key(p.name));
+    if (!ex) {
+      const np = Object.assign({}, p, { businessId: bid });
+      DB.products.push(np); newProducts[np.id] = true; idMap.product[p.id] = np.id; added++;
+    } else idMap.product[p.id] = ex.id;
+  });
+
+  const remapItems = items => (items || []).map(it => Object.assign({}, it, { productId: idMap.product[it.productId] || it.productId }));
+  const stockDelta = (pid, delta) => {
+    const p = DB.products.find(x => x.id === pid);
+    if (p) p.stock = Number(p.stock || 0) + Number(delta);
+  };
+
+  /* sales — decrement stock only for products that already existed here */
+  (src.sales || []).forEach(s => {
+    if (DB.sales.some(x => x.id === s.id)) return;
+    const items = remapItems(s.items);
+    DB.sales.push(Object.assign({}, s, {
+      items,
+      businessId: idMap.business[s.businessId] || s.businessId,
+      accountId: idMap.account[s.accountId] || s.accountId,
+      userId: idMap.user[s.userId] || s.userId
+    })); added++;
+    items.forEach(it => { if (!newProducts[it.productId]) stockDelta(it.productId, -Number(it.qty || 0)); });
+  });
+
+  /* purchases — stock comes back in */
+  (src.purchases || []).forEach(p => {
+    if (DB.purchases.some(x => x.id === p.id)) return;
+    const items = remapItems(p.items);
+    DB.purchases.push(Object.assign({}, p, {
+      items,
+      businessId: idMap.business[p.businessId] || p.businessId,
+      partyId: idMap.party[p.partyId] || p.partyId,
+      accountId: idMap.account[p.accountId] || p.accountId,
+      userId: idMap.user[p.userId] || p.userId
+    })); added++;
+    items.forEach(it => { if (!newProducts[it.productId]) stockDelta(it.productId, Number(it.qty || 0)); });
+  });
+
+  /* returns — customer return adds stock, supplier return takes it out */
+  (src.returns || []).forEach(r => {
+    if (DB.returns.some(x => x.id === r.id)) return;
+    const items = remapItems(r.items);
+    DB.returns.push(Object.assign({}, r, {
+      items,
+      businessId: idMap.business[r.businessId] || r.businessId,
+      accountId: idMap.account[r.accountId] || r.accountId,
+      userId: idMap.user[r.userId] || r.userId
+    })); added++;
+    const dir = r.kind === 'supplier' ? -1 : 1;
+    items.forEach(it => { if (!newProducts[it.productId]) stockDelta(it.productId, dir * Number(it.qty || 0)); });
+  });
+
+  /* ledgers — dedupe by id only */
+  ['transactions', 'entries', 'notifications', 'passwordRequests'].forEach(k => {
+    if (!Array.isArray(DB[k])) DB[k] = [];
+    (src[k] || []).forEach(rec => {
+      if (DB[k].some(x => x.id === rec.id)) return;
+      DB[k].push(Object.assign({}, rec, {
+        businessId: idMap.business[rec.businessId] || rec.businessId,
+        userId: idMap.user[rec.userId] || rec.userId
+      })); added++;
+    });
+  });
+
+  return { added };
+}
+
 function exportSalesCsv() {
   const rows = [[t('invoiceNo'), t('date'), t('customer'), t('total'), t('paid'), t('due')]];
   q.sales().forEach(s => rows.push([s.invoiceNo, new Date(s.date).toLocaleString(), s.customerName || '', s.total, s.paid, saleDue(s)]));
