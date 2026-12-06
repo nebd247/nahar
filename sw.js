@@ -2,7 +2,7 @@
    Offline-first cache. The whole app lives in index.html,
    so caching one document is enough for full offline use. */
 
-const CACHE = 'nahar-erp-v5';
+const CACHE = 'nahar-erp-v6';
 const ASSETS = [
   './',
   './index.html',
