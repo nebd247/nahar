@@ -882,6 +882,14 @@ paymentMethod:"Payment Method", checkout:"Complete Sale", invoice:"Invoice",
 invoiceNo:"Invoice No", printThermal:"POS / Thermal Printer", printNormal:"Normal Printer",
 printSticker:"Print Sticker", sticker:"Sticker", addToCart:"Add", noData:"No data found",
 confirmDelete:"Are you sure you want to delete?", deleted:"Deleted successfully",
+deleteSaleMsg:"Delete this sale? The goods go back into stock and the money is taken out of the account it was deposited to.",
+deletePurchaseMsg:"Delete this purchase? The goods are taken out of stock and the money is returned to the account it was paid from.",
+deletePartyMsg:"Delete this party? Their bills stay in the list but stop being linked to a party, so their due disappears from the party ledger.",
+deleteAccountMsg:"Delete this account? All of its transactions are removed and its balance disappears from every report.",
+deleteStockBlocked:"Cannot delete: the goods from this purchase have already been sold, so stock would go below zero. Adjust the stock first.",
+deletedSale:"Sale deleted \u2014 stock and account restored",
+deletedPurchase:"Purchase deleted \u2014 stock and account restored",
+deletedAccount:"Account deleted",
 saved:"Saved successfully", added:"Added successfully", updated:"Updated successfully",
 error:"Something went wrong", required:"Please fill all required fields",
 invalidCredentials:"Invalid mobile number or password", waitingApproval:"Waiting for admin approval. Please try again after approval.",
@@ -1010,6 +1018,11 @@ totalPurchaseDue:"Purchase Due", totalSaleDue:"Sale Due", netCash:"Net Cash Posi
   unitExample: "e.g. Hali, Mon, Sack",
   unitNote: "Custom units appear in the product form and stock views.",
   alreadyExists: "Already exists",
+  noCategories: "No category yet — add one above.",
+  deleteCategoryMsg: "Delete this category? Products using it will be left without a category.",
+  deletePartyCatMsg: "Delete this category? Parties using it will be left without a category.",
+  deleteUnitMsg: "Delete this unit? Products using it will be left without a unit.",
+  builtInUnit: "Built-in units are fixed and cannot be deleted.",
   cameraUnavailable: "Camera is not available on this device/browser",
   cameraHelp: "Use the manual field below, or open the app over HTTPS (the live link) to use the camera.",
   cameraBlocked: "Camera permission was blocked. Allow camera access in browser settings.",
@@ -1058,6 +1071,14 @@ paymentMethod:"পেমেন্ট পদ্ধতি", checkout:"বিক্
 invoiceNo:"ইনভয়েস নাম্বার", printThermal:"পজ / থার্মাল প্রিন্টার", printNormal:"নরমাল প্রিন্টার",
 printSticker:"স্টিকার প্রিন্ট", sticker:"স্টিকার", addToCart:"যোগ", noData:"কোন তথ্য পাওয়া যায়নি",
 confirmDelete:"আপনি কি নিশ্চিতভাবে ডিলিট করতে চান?", deleted:"সফলভাবে ডিলিট হয়েছে",
+deleteSaleMsg:"এই বিক্রয়টি ডিলিট করবেন? পণ্যগুলো আবার স্টকে ফিরে যাবে এবং যে অ্যাকাউন্টে টাকা জমা হয়েছিল সেখান থেকে টাকা মাইনাস হবে।",
+deletePurchaseMsg:"এই ক্রয়টি ডিলিট করবেন? পণ্যগুলো স্টক থেকে কমে যাবে এবং যে অ্যাকাউন্ট থেকে টাকা দেওয়া হয়েছিল সেখানে টাকা ফেরত যাবে।",
+deletePartyMsg:"এই পার্টিকে ডিলিট করবেন? তার বিলগুলো লিস্টে থাকবে কিন্তু আর পার্টির সাথে যুক্ত থাকবে না, ফলে পার্টি খাতায় বাকিটা আর দেখাবে না।",
+deleteAccountMsg:"এই অ্যাকাউন্টটি ডিলিট করবেন? এর সব লেনদেন মুছে যাবে এবং ব্যালেন্স কোনো রিপোর্টে আর দেখাবে না।",
+deleteStockBlocked:"ডিলিট করা যাচ্ছে না: এই ক্রয়ের পণ্য ইতিমধ্যে বিক্রি হয়ে গেছে, তাই স্টক শূন্যের নিচে চলে যাবে। আগে স্টক ঠিক করুন।",
+deletedSale:"বিক্রয় ডিলিট হয়েছে \u2014 স্টক ও অ্যাকাউন্ট ফিরিয়ে দেওয়া হয়েছে",
+deletedPurchase:"ক্রয় ডিলিট হয়েছে \u2014 স্টক ও অ্যাকাউন্ট ফিরিয়ে দেওয়া হয়েছে",
+deletedAccount:"অ্যাকাউন্ট ডিলিট হয়েছে",
 saved:"সফলভাবে সেভ হয়েছে", added:"সফলভাবে যোগ হয়েছে", updated:"সফলভাবে আপডেট হয়েছে",
 error:"কিছু একটা সমস্যা হয়েছে", required:"সব প্রয়োজনীয় তথ্য পূরণ করুন",
 invalidCredentials:"মোবাইল নাম্বার বা পাসওয়ার্ড ভুল", waitingApproval:"এডমিনের অনুমোদনের জন্য অপেক্ষা করুন। অনুমোদনের পর লগইন করুন।",
@@ -1186,6 +1207,11 @@ totalPurchaseDue:"ক্রয় বাকি", totalSaleDue:"বিক্র�
   unitExample: "যেমন: হালি, মন, বস্তা",
   unitNote: "নিজের ইউনিট প্রোডাক্ট ফর্ম ও স্টকে দেখা যাবে।",
   alreadyExists: "এটি আগেই আছে",
+  noCategories: "এখনো কোনো ক্যাটাগরি নেই — উপরে যোগ করুন।",
+  deleteCategoryMsg: "এই ক্যাটাগরিটি ডিলিট করবেন? যে প্রোডাক্টগুলো এটি ব্যবহার করছে সেগুলো ক্যাটাগরি ছাড়া হয়ে যাবে।",
+  deletePartyCatMsg: "এই ক্যাটাগরিটি ডিলিট করবেন? যে পার্টিগুলো এটি ব্যবহার করছে সেগুলো ক্যাটাগরি ছাড়া হয়ে যাবে।",
+  deleteUnitMsg: "এই এককটি ডিলিট করবেন? যে প্রোডাক্টগুলো এটি ব্যবহার করছে সেগুলো একক ছাড়া হয়ে যাবে।",
+  builtInUnit: "বিল্ট-ইন এককগুলো নির্দিষ্ট, ডিলিট করা যায় না।",
   cameraUnavailable: "এই ডিভাইস/ব্রাউজারে ক্যামেরা পাওয়া যাচ্ছে না",
   cameraHelp: "নিচের ঘরে হাতে বারকোড লিখুন, অথবা ক্যামেরা ব্যবহার করতে HTTPS লিংক দিয়ে খুলুন।",
   cameraBlocked: "ক্যামেরার অনুমতি বন্ধ আছে। ব্রাউজার সেটিংসে ক্যামেরা চালু করুন।",
@@ -1278,7 +1304,17 @@ function saveSession() { try { localStorage.setItem(SESSION_KEY, JSON.stringify(
 
 /* ---------- helpers ---------- */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-const money = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = n => {
+  const v = Number(n || 0);
+  if (!isFinite(v)) return '0';
+  const whole = Math.abs(v % 1) < 1e-9;
+  return v.toLocaleString('en-US', {
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: 2
+  });
+};
+/* plain number for <input value=""> — no thousand separators, no trailing .00 */
+const numStr = n => { const v = Number(n); return isFinite(v) ? String(Math.round(v * 100) / 100) : ''; };
 const pad2 = n => String(n).padStart(2, '0');
 /* local (device) calendar date, so a 1am sale in Dhaka is not dated yesterday */
 const localDateStr = d => {
@@ -1389,9 +1425,12 @@ function saleDue(s) { return Math.max(0, Number(s.total) - Number(s.paid) - Numb
    the Parties page and paying from the Sales page can never disagree.      */
 function partyOfSale(s) {
   if (!s) return null;
+  if (s.partyUnlinked) return null;
   if (s.partyId) {
-    const p = DB.parties.find(x => x.id === s.partyId);
-    if (p) return p;
+    /* strict: once a bill points at a party id, a missing party means the
+       party was deleted.  Falling back to name matching here would silently
+       re-attach the bill (and its due) to a different, same-named party. */
+    return DB.parties.find(x => x.id === s.partyId) || null;
   }
   if (!s.customerMobile && !s.customerName) return null;
   return DB.parties.find(x => x.businessId === s.businessId && x.type === 'customer' &&
@@ -1494,6 +1533,17 @@ function closeModal() {
   if (m.__onClose) { try { m.__onClose(); } catch (e) {} }
   m.remove();
 }
+/* Numeric fields: select the existing value on focus so typing replaces it
+   (no need to delete a leading 0 by hand) */
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  if (!el || el.tagName !== 'INPUT') return;
+  const numeric = el.inputMode === 'decimal' || el.inputMode === 'numeric' || el.type === 'number';
+  if (!numeric) return;
+  if (el.value === '' || el.value === '0') return;
+  setTimeout(() => { try { el.select(); } catch (err) {} }, 0);
+});
+
 /* A form inside a modal must never submit natively — that reloads the
    whole page (and used to look like a "refresh" after a barcode scan). */
 document.addEventListener('submit', e => {
@@ -2326,7 +2376,7 @@ function viewPOS() {
       </div>
       <div class="grid2" style="margin-top:8px">
         <div><label class="lbl">${esc(t('paid'))}</label>
-          <input class="inp" id="cartPaid" inputmode="decimal" value="${S.cartPaid !== undefined ? S.cartPaid : tot.total.toFixed(2)}"></div>
+          <input class="inp" id="cartPaid" inputmode="decimal" value="${S.cartPaid !== undefined ? S.cartPaid : numStr(tot.total)}"></div>
         <div><label class="lbl">${esc(t('dueDate'))}</label>
           <input class="inp" id="cartDueDate" type="date" value="${S.cartDueDate || ''}"></div>
       </div>
@@ -2420,7 +2470,7 @@ function productModal(id) {
       <div><label class="lbl">${esc(t('stockWarning'))}</label><input class="inp" name="stockWarning" inputmode="decimal" value="${p ? p.stockWarning || '' : ''}" placeholder="2"></div>
     </div>
     <div class="grid2">
-      <div><label class="lbl">${esc(t('quantity'))} (${esc(t('stock'))})</label><input class="inp" name="stock" inputmode="decimal" value="${p ? p.stock : '0'}"></div>
+      <div><label class="lbl">${esc(t('quantity'))} (${esc(t('stock'))})</label><input class="inp" name="stock" inputmode="decimal" value="${p ? numStr(p.stock) : ''}" placeholder="0"></div>
       <div><label class="lbl">${esc(t('expiryDate'))}</label><input class="inp" name="expiryDate" type="date" value="${p ? p.expiryDate || '' : ''}"></div>
     </div>
     <div class="grid2">
@@ -2502,7 +2552,7 @@ function viewPurchases() {
   const pf = S.purForm;
   if (!pf.date) pf.date = todayStr();
   const total = rows.reduce((a, r) => a + Number(r.qty || 0) * Number(r.cost || 0), 0);
-  const paidShown = pf.paidTouched ? pf.paid : total.toFixed(2);
+  const paidShown = pf.paidTouched ? pf.paid : numStr(total);
   const list = q.purchases().slice().sort((a, b) => b.date > a.date ? 1 : -1);
   return `${pageHead(t('purchases'), `${list.length} ${t('items')}`, '')}
   <div class="card">
@@ -2546,7 +2596,8 @@ function viewPurchases() {
         <td>${esc(dateKey(p.date))}</td><td>${esc(p.partyName || '—')}</td>
         <td class="r">${esc(hideAmt(p.total))}</td><td class="r">${esc(hideAmt(p.paid))}</td>
         <td class="r ${p.total - p.paid > 0 ? 'danger-text' : ''}">${esc(hideAmt(p.total - p.paid))}</td>
-        <td class="c">${p.total - p.paid > 0 ? `<button class="btn tiny" data-act="payPartyDue" data-id="${p.partyId}">${esc(t('payDue'))}</button>` : '✅'}</td>
+        <td class="c nowrap">${p.total - p.paid > 0 ? `<button class="btn tiny" data-act="payPartyDue" data-id="${p.partyId}">${esc(t('payDue'))}</button>` : '✅'}
+          ${isAdmin() ? `<button class="icon-btn danger-text" data-act="delPurchase" data-id="${p.id}" title="${esc(t('delete'))}">🗑️</button>` : ''}</td>
       </tr>`).join('')}</tbody></table></div>` : emptyState(t('noData'), '🚚')}
   </div>`;
 }
@@ -2591,11 +2642,11 @@ function partyModal(id, type) {
     <div><label class="lbl">${esc(t('mobile'))}</label><input class="inp" name="mobile" value="${esc(p ? p.mobile : '')}"></div>
     <div><label class="lbl">${esc(t('address'))}</label><input class="inp" name="address" value="${esc(p ? p.address : '')}"></div>
     <div><label class="lbl">${esc(t('category'))}</label>
-      <select class="inp" name="category">
+      <div class="row"><select class="inp" name="category">
         <option value="">— ${esc(t('selectCategory'))} —</option>
         ${q.categories(typ).map(c => `<option value="${esc(c.name)}" ${p && p.category === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
-      </select></div>
-    <div><label class="lbl">${esc(t('openingBalance'))}</label><input class="inp" name="due" inputmode="decimal" value="${p ? Number(p.openingDue || 0) : 0}"></div>
+      </select><button type="button" class="btn ghost" data-act="addCatQuick" data-type="${typ}">➕</button></div></div>
+    <div><label class="lbl">${esc(t('openingBalance'))}</label><input class="inp" name="due" inputmode="decimal" value="${p && Number(p.openingDue) ? numStr(p.openingDue) : ''}" placeholder="0"></div>
     <p class="hint">${esc(t('phoneContactsNote'))}</p>
   </form>`, `<button class="btn ghost" data-act="closeModal">${t('cancel')}</button>
     <button class="btn" id="saveParty">${t('save')}</button>`);
@@ -2604,6 +2655,8 @@ function partyModal(id, type) {
   if (typeSel && catSel) typeSel.onchange = () => {
     const typ2 = typeSel.value;
     const keep = catSel.value;
+    const addBtn = document.querySelector('#partyForm [data-act="addCatQuick"]');
+    if (addBtn) addBtn.dataset.type = typ2;   /* keep the ➕ pointing at the right list */
     catSel.innerHTML = `<option value="">— ${esc(t('selectCategory'))} —</option>` +
       q.categories(typ2).map(c => `<option value="${esc(c.name)}" ${c.name === keep ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
   };
@@ -2639,7 +2692,7 @@ function viewAccounts() {
     ${list.map(a => `<div class="card acc-card">
       <div class="acc-top"><span class="acc-ico">${icons[a.type] || '🏦'}</span>
         <div><b>${esc(a.name)}</b><small>${esc(t(a.type === 'mobile' ? 'mobileBanking' : a.type))}</small></div>
-        <button class="icon-btn" data-act="accountModal" data-id="${a.id}">✏️</button></div>
+        <span class="nowrap"><button class="icon-btn" data-act="accountModal" data-id="${a.id}">✏️</button>${isAdmin() ? `<button class="icon-btn danger-text" data-act="delAccount" data-id="${a.id}" title="${esc(t('delete'))}">🗑️</button>` : ''}</span></div>
       <div class="acc-bal">৳ ${esc(hideAmt(accountBalance(a.id)))}</div>
       <div class="acc-meta">${a.holder ? esc(a.holder) + ' · ' : ''}${esc(a.number || '')}</div>
       <div class="row" style="margin-top:10px">
@@ -2673,7 +2726,7 @@ function accountModal(id) {
       <div><label class="lbl">${esc(t('accountHolder'))}</label><input class="inp" name="holder" value="${esc(a ? a.holder || '' : '')}"></div>
       <div><label class="lbl">${esc(t('accountNumber'))}</label><input class="inp" name="number" value="${esc(a ? a.number || '' : '')}"></div>
     </div>
-    <div><label class="lbl">${esc(t('openingBalance'))}</label><input class="inp" name="opening" inputmode="decimal" value="${a ? a.opening || 0 : 0}"></div>
+    <div><label class="lbl">${esc(t('openingBalance'))}</label><input class="inp" name="opening" inputmode="decimal" value="${a && Number(a.opening) ? numStr(a.opening) : ''}" placeholder="0"></div>
   </form>`, `<button class="btn ghost" data-act="closeModal">${t('cancel')}</button>
     <button class="btn" id="saveAcc">${t('save')}</button>`);
   const toggle = () => { document.getElementById('bankFields').style.display = document.getElementById('accType').value === 'cash' ? 'none' : ''; };
@@ -2725,6 +2778,7 @@ function viewSales() {
           <button class="icon-btn" data-act="printSale" data-id="${s.id}" data-mode="normal" title="A4">📄</button>
           ${saleDue(s) > 0 ? `<button class="btn tiny" data-act="paySaleDue" data-id="${s.id}">${esc(t('payDue'))}</button>` : ''}
           ${can('return') ? `<button class="icon-btn" data-act="returnModal" data-id="${s.id}" title="${esc(t('returns'))}">↩️</button>` : ''}
+          ${isAdmin() || s.userId === SESSION.userId ? `<button class="icon-btn danger-text" data-act="delSale" data-id="${s.id}" title="${esc(t('delete'))}">🗑️</button>` : ''}
         </td></tr>`).join('')}</tbody></table></div>` : emptyState(t('noSales'), '🧾')}
   </div>`;
 }
@@ -2750,7 +2804,8 @@ function saleDetailModal(id) {
   </div>`;
   modal(t('saleDetails'), body, `<button class="btn ghost" data-act="closeModal">${t('close')}</button>
     <button class="btn" data-act="printSale" data-id="${s.id}" data-mode="thermal">🖨 ${t('printThermal')}</button>
-    <button class="btn" data-act="printSale" data-id="${s.id}" data-mode="normal">📄 ${t('printNormal')}</button>`, { wide: true });
+    <button class="btn" data-act="printSale" data-id="${s.id}" data-mode="normal">📄 ${t('printNormal')}</button>
+    ${isAdmin() || s.userId === SESSION.userId ? `<button class="btn danger" data-act="delSale" data-id="${s.id}">🗑️ ${t('delete')}</button>` : ''}`, { wide: true });
 }
 
 function paySaleDueModal(id) {
@@ -2758,7 +2813,7 @@ function paySaleDueModal(id) {
   const accts = q.accounts();
   modal(t('payDue') + ' — ' + s.invoiceNo, `<form id="payForm" class="form-grid">
     <p>${esc(t('dueAmount'))}: <b>৳${money(saleDue(s))}</b></p>
-    <div><label class="lbl">${esc(t('amount'))}</label><input class="inp" name="amount" inputmode="decimal" value="${saleDue(s).toFixed(2)}"></div>
+    <div><label class="lbl">${esc(t('amount'))}</label><input class="inp" name="amount" inputmode="decimal" value="${numStr(saleDue(s))}"></div>
     <div><label class="lbl">${esc(t('paymentAccount'))}</label><select class="inp" name="accountId">
       ${accountOptions(accts)}</select></div>
   </form>`, `<button class="btn ghost" data-act="closeModal">${t('cancel')}</button>
@@ -2817,7 +2872,7 @@ function returnModal(saleId) {
   modal(t('saleReturn') + ' — ' + s.invoiceNo, `<form id="retForm" class="form-grid">
     <div class="table-wrap"><table class="tbl"><thead><tr><th>${esc(t('item'))}</th><th class="c">${esc(t('qty'))}</th><th class="c">${esc(t('returnQty'))}</th><th class="r">${esc(t('rate'))}</th></tr></thead>
     <tbody>${s.items.map((it, i) => `<tr><td>${esc(it.name)}</td><td class="c">${it.qty}</td>
-      <td class="c"><input class="inp sm" name="rq${i}" inputmode="decimal" value="0" style="width:80px"></td>
+      <td class="c"><input class="inp sm" name="rq${i}" inputmode="decimal" value="" placeholder="0" style="width:80px"></td>
       <td class="r">${money(it.price)}</td></tr>`).join('')}</tbody></table></div>
     <div><label class="lbl">${esc(t('refund'))} — ${esc(t('paymentFrom'))}</label>
       <select class="inp" name="accountId">${accountOptions(accts)}</select></div>
@@ -2861,7 +2916,7 @@ function supplierReturnModal(purchaseId) {
   modal(t('supplierReturn') + ' — ' + (p.invoiceNo || ''), `<form id="supRetForm" class="form-grid">
     <div class="table-wrap" style="grid-column:1/-1"><table class="tbl"><thead><tr><th>${esc(t('item'))}</th><th class="c">${esc(t('qty'))}</th><th class="c">${esc(t('returnQty'))}</th><th class="r">${esc(t('rate'))}</th></tr></thead>
     <tbody>${p.items.map((it, i) => `<tr><td>${esc(it.name)}</td><td class="c">${it.qty}</td>
-      <td class="c"><input class="inp sm" name="rq${i}" inputmode="decimal" value="0" style="width:80px"></td>
+      <td class="c"><input class="inp sm" name="rq${i}" inputmode="decimal" value="" placeholder="0" style="width:80px"></td>
       <td class="r">${money(it.cost)}</td></tr>`).join('')}</tbody></table></div>
     <div><label class="lbl">${esc(t('refund'))} — ${esc(t('paymentTo'))}</label>
       <select class="inp" name="accountId">${accountOptions(accts)}</select></div>
@@ -2882,7 +2937,9 @@ function supplierReturnModal(purchaseId) {
     items.forEach(i => { const pr = DB.products.find(x => x.id === i.productId); if (pr) pr.stock = Math.max(0, Number(pr.stock) - Number(i.qty)); });
     p.returned = Number(p.returned || 0) + total;
     const refundIn = Math.max(0, total - dueBefore);
-    if (refundIn > 0) addTx(bizId(), f.get('accountId'), 'in', refundIn, p.invoiceNo, t('supplierReturn'));
+    /* same reference as the purchase payment, so deleting the purchase can
+       take both the payment and this refund back out of the account */
+    if (refundIn > 0) addTx(bizId(), f.get('accountId'), 'in', refundIn, 'PUR-' + String(p.id).slice(-5), t('supplierReturn'));
     const sup = DB.parties.find(x => x.id === p.partyId);
     if (sup) syncPartyDue(sup);
     dbSave(); closeModal(); render(); toast(t('returnSaved'));
@@ -2929,7 +2986,7 @@ function entryModal(type) {
     <div><label class="lbl">${esc(t('title'))} *</label>
       <input class="inp" name="title" required placeholder="${esc(kind === 'income' ? t('incomeExample') : t('expenseExample'))}"></div>
     <div><label class="lbl">${esc(t('amount'))} *</label>
-      <input class="inp" name="amount" inputmode="decimal" required placeholder="0.00"></div>
+      <input class="inp" name="amount" inputmode="decimal" required placeholder="0"></div>
     <div><label class="lbl">${esc(t('account'))} *</label>
       <select class="inp" name="accountId" required>
         <option value="">— ${esc(t('select'))} —</option>
@@ -3012,8 +3069,6 @@ function viewSettings() {
   const u = me(); const biz = curBiz();
   const users = isSuper() ? DB.users : DB.users.filter(x => x.businessId === bizId() && x.role !== 'super_admin');
   const pending = DB.users.filter(x => x.status === 'pending' && (isSuper() || x.businessId === bizId()));
-  const cats = q.categories('product');
-  const supCats = q.categories('supplier');
   const pwReqs = pendingPwRequests().filter(r => isSuper() || r.businessId === bizId());
   return `${pageHead(t('settings'), '', '')}
   <div class="dash-grid">
@@ -3070,24 +3125,6 @@ function viewSettings() {
 
   <div class="dash-grid">
     <div class="card">
-      <div class="card-head"><h3>🏷️ ${esc(t('productCategories'))}</h3>
-        ${isAdmin() ? `<button class="btn tiny" data-act="catModal">➕ ${esc(t('add'))}</button>` : ''}</div>
-      <div class="chip-row">${cats.map(c => `<span class="chip">${esc(c.name)}
-        ${isAdmin() ? `<button class="x" data-act="delCat" data-id="${c.id}">✕</button>` : ''}</span>`).join('') || `<p class="hint">${esc(t('noData'))}</p>`}</div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h3>🚚 ${esc(t('supplierCategories'))}</h3>
-        ${isAdmin() ? `<button class="btn tiny" data-act="catModal" data-type="supplier">➕ ${esc(t('add'))}</button>` : ''}</div>
-      <div class="chip-row">${supCats.map(c => `<span class="chip">${esc(c.name)}
-        ${isAdmin() ? `<button class="x" data-act="delCat" data-id="${c.id}">✕</button>` : ''}</span>`).join('') || `<p class="hint">${esc(t('noData'))}</p>`}</div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h3>📏 ${esc(t('units'))}</h3>
-        ${isAdmin() ? `<button class="btn tiny" data-act="unitModal">➕ ${esc(t('add'))}</button>` : ''}</div>
-      <div class="chip-row">${q.units().map(un => `<span class="chip">${esc(un.name)}
-        ${isAdmin() ? `<button class="x" data-act="delUnit" data-id="${un.id}">✕</button>` : ''}</span>`).join('') || `<p class="hint">${esc(t('noCustomUnits'))}</p>`}</div>
-    </div>
-    <div class="card">
       <div class="card-head"><h3>🔑 ${esc(t('passwordRequests'))}</h3></div>
       ${pwReqs.length ? `<div class="chip-row" style="flex-direction:column;align-items:stretch;gap:8px">
         ${pwReqs.map(r => `<div class="notif-item" style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
@@ -3114,24 +3151,101 @@ function viewSettings() {
 }
 
 /* ================= UNITS ================= */
+function unitUsage(u) {
+  if (!u) return 0;
+  return DB.products.filter(p => p.businessId === bizId() && p.unit === u.id).length;
+}
 function unitModal(id) {
-  const un = id ? DB.units.find(x => x.id === id) : null;
-  modal(un ? t('edit') + ' — ' + un.name : t('addUnit'), `<form id="unitForm" class="form-grid">
-    <div style="grid-column:1/-1"><label class="lbl">${esc(t('unitName'))} *</label>
-      <input class="inp" name="name" required value="${esc(un ? un.name : '')}" placeholder="${esc(t('unitExample'))}"></div>
-    <p class="hint" style="grid-column:1/-1">${esc(t('unitNote'))}</p>
-  </form>`, `<button class="btn ghost" data-act="closeModal">${t('cancel')}</button>
-    <button class="btn" id="saveUnit">${t('save')}</button>`);
-  document.getElementById('saveUnit').onclick = () => {
-    const f = new FormData(document.getElementById('unitForm'));
-    const name = String(f.get('name') || '').trim();
-    if (!name) return toast(t('required'), 'err');
-    const dup = DB.units.find(x => x.businessId === bizId() && x.name.toLowerCase() === name.toLowerCase() && x.id !== (un ? un.id : ''));
-    if (dup) return toast(t('alreadyExists'), 'err');
-    if (un) un.name = name;
-    else DB.units.push({ id: uid('un'), businessId: bizId(), name, createdAt: nowISO() });
-    dbSave(); closeModal(); render(); toast(t('saved'));
+  /* opened from the Unit dropdown in the product form → keep that form open */
+  const quick = !id;
+  modal(t('units'), `<form id="unitForm" class="form-grid" style="margin-bottom:6px">
+      <div style="grid-column:1/-1"><label class="lbl">${esc(t('addUnit'))}</label>
+        <div class="row"><input class="inp" name="name" required placeholder="${esc(t('unitExample'))}" style="flex:1;min-width:0">
+          <button class="btn" id="unitAdd" type="button">${esc(t('add'))}</button></div></div>
+      <p class="hint" style="grid-column:1/-1">${esc(t('unitNote'))}</p>
+    </form>
+    <div id="unitList" style="margin-top:6px"></div>
+    <div id="unitBuiltin" style="margin-top:14px"></div>`,
+    `<button class="btn ghost" data-act="closeModal">${esc(t('close'))}</button>`,
+    quick ? { stack: true } : undefined);
+  const list = document.getElementById('unitList');
+  const paint = () => {
+    if (!list) return;
+    const us = q.units().slice().sort((a, b) => a.name.localeCompare(b.name));
+    if (!us.length) list.innerHTML = `<p class="hint" style="margin:8px 0">${esc(t('noCustomUnits'))}</p>`;
+    else list.innerHTML = us.map(u => {
+      const n = unitUsage(u);
+      return `<div data-uid="${u.id}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #eef1f9">
+        <div style="min-width:0"><div style="font-weight:700;font-size:13px">${esc(u.name)}</div>
+          <div class="hint" style="margin:0">${n} ${esc(t('items'))}</div></div>
+        <div class="nowrap" style="display:flex;gap:6px">
+          <button class="icon-btn" data-uedit="${u.id}" title="${esc(t('edit'))}">✏️</button>
+          <button class="icon-btn" data-udel="${u.id}" title="${esc(t('delete'))}">🗑️</button>
+        </div></div>`;
+    }).join('');
+    if (us.length) {
+      list.querySelectorAll('[data-uedit]').forEach(b => b.onclick = () => startEdit(b.dataset.uedit));
+      list.querySelectorAll('[data-udel]').forEach(b => b.onclick = () => startDelete(b.dataset.udel));
+    }
+    const bi = document.getElementById('unitBuiltin');
+    if (bi) bi.innerHTML = `<p class="hint" style="margin:0 0 6px">${esc(t('builtInUnit'))}</p>` +
+      UNITS.map(u => `<span style="display:inline-block;padding:3px 9px;border-radius:20px;background:#eef1ff;color:#4a4ac0;font-size:11px;font-weight:700;margin:2px 3px 2px 0">${esc(LANG === 'bn' ? u.bn : u.en.split(' (')[0])}</span>`).join('');
   };
+  const startEdit = uvid => {
+    const u = DB.units.find(x => x.id === uvid);
+    const row = list && list.querySelector(`[data-uid="${uvid}"]`);
+    if (!u || !row) return;
+    row.innerHTML = `<input class="inp" id="unitRename" value="${esc(u.name)}" style="flex:1;min-width:0">
+      <div class="nowrap" style="display:flex;gap:6px"><button class="btn" id="unitRenameOk">${esc(t('save'))}</button>
+        <button class="btn ghost" id="unitRenameNo">${esc(t('cancel'))}</button></div>`;
+    const inp = row.querySelector('#unitRename');
+    setTimeout(() => { inp.focus(); inp.select(); }, 30);
+    const commit = () => {
+      const n = String(inp.value || '').trim();
+      if (!n) return toast(t('required'), 'err');
+      const dup = DB.units.find(x => x.businessId === bizId() && x.name.toLowerCase() === n.toLowerCase() && x.id !== u.id);
+      if (dup) return toast(t('alreadyExists'), 'err');
+      u.name = n;
+      dbSave(); refreshUnitSelect(); paint(); toast(t('saved'));
+    };
+    row.querySelector('#unitRenameOk').onclick = commit;
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } };
+    row.querySelector('#unitRenameNo').onclick = paint;
+  };
+  const startDelete = uvid => {
+    const u = DB.units.find(x => x.id === uvid);
+    const row = list && list.querySelector(`[data-uid="${uvid}"]`);
+    if (!u || !row) return;
+    const n = unitUsage(u);
+    row.innerHTML = `<div style="min-width:0"><div style="font-weight:700;font-size:13px">${esc(u.name)}</div>
+        <div class="hint" style="margin:0;color:#c0392b">${esc(t('deleteUnitMsg'))}${n ? ' (' + n + ' ' + esc(t('items')) + ')' : ''}</div></div>
+      <div class="nowrap" style="display:flex;gap:6px"><button class="btn danger" id="unitDelOk">${esc(t('delete'))}</button>
+        <button class="btn ghost" id="unitDelNo">${esc(t('cancel'))}</button></div>`;
+    row.querySelector('#unitDelNo').onclick = paint;
+    row.querySelector('#unitDelOk').onclick = () => {
+      DB.units = DB.units.filter(x => x.id !== u.id);
+      DB.products.forEach(p => { if (p.businessId === bizId() && p.unit === u.id) p.unit = ''; });
+      dbSave(); refreshUnitSelect(); paint(); toast(t('deleted'));
+    };
+  };
+  const form = document.getElementById('unitForm');
+  const saveUnit = () => {
+    const inp = form.querySelector('[name="name"]');
+    const n = String(inp.value || '').trim();
+    if (!n) return toast(t('required'), 'err');
+    const dup = DB.units.find(x => x.businessId === bizId() && x.name.toLowerCase() === n.toLowerCase());
+    if (dup) return toast(t('alreadyExists'), 'err');
+    const rec = { id: uid('un'), businessId: bizId(), name: n, createdAt: nowISO() };
+    DB.units.push(rec);
+    dbSave(); inp.value = '';
+    if (quick) refreshUnitSelect(rec.id);
+    paint(); toast(t('saved')); inp.focus();
+  };
+  document.getElementById('unitAdd').onclick = saveUnit;
+  form.querySelector('[name="name"]').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); saveUnit(); } };
+  form.onsubmit = e => { e.preventDefault(); saveUnit(); };
+  paint();
+  if (id) startEdit(id);
 }
 
 </script>
@@ -3359,11 +3473,20 @@ document.addEventListener('click', e => {
     delParty() {
       const p = DB.parties.find(x => x.id === id);
       if (!p) return;
-      confirmDialog(t('confirmDelete'), () => {
-        const idx = DB.parties.indexOf(p);
-        DB.parties.splice(idx, 1); dbSave(); render();
-        toastUndo(t('deleted') + ' \u2014 ' + p.name, LANG === 'bn' ? 'ফিরিয়ে আনুন' : 'Undo', () => {
-          DB.parties.splice(idx, 0, p); dbSave(); render(); toast(t('updated'));
+      const bills = p.type === 'supplier' ? partyPurchases(p) : partySales(p);
+      const due = partyDue(p);
+      let msg = t('deletePartyMsg');
+      if (bills.length) msg += ` (${bills.length} ${t('items')}${due > 0 ? ' \u00b7 ' + t('due') + ' \u09f3' + money(due) : ''})`;
+      confirmDialog(msg, () => {
+        const snap = JSON.stringify(DB);
+        DB.parties = DB.parties.filter(x => x.id !== p.id);
+        /* bills keep their customer/supplier name — they just stop pointing
+           at the deleted party, so no due can jump to another party */
+        DB.sales.forEach(x => { if (x.partyId === p.id) { x.partyUnlinked = true; delete x.partyId; } });
+        DB.purchases.forEach(x => { if (x.partyId === p.id) x.partyId = ''; });
+        dbSave(); render();
+        toastUndo(t('deleted') + ' \u2014 ' + p.name, LANG === 'bn' ? '\u09ab\u09bf\u09b0\u09bf\u09af\u09bc\u09c7 \u0986\u09a8\u09c1\u09a8' : 'Undo', () => {
+          DB = JSON.parse(snap); dbSave(); render(); toast(t('updated'));
         });
       });
     },
@@ -3390,10 +3513,63 @@ document.addEventListener('click', e => {
       const e0 = DB.entries.find(x => x.id === id);
       if (!e0) return;
       confirmDialog(t('confirmDelete'), () => {
-        const idx = DB.entries.indexOf(e0);
-        DB.entries.splice(idx, 1); dbSave(); render();
-        toastUndo(t('deleted'), LANG === 'bn' ? 'ফিরিয়ে আনুন' : 'Undo', () => {
-          DB.entries.splice(idx, 0, e0); dbSave(); render(); toast(t('updated'));
+        const snap = JSON.stringify(DB);
+        /* the income/expense also wrote a transaction — take it back out so
+           the account balance matches the (now shorter) entry list */
+        DB.transactions = DB.transactions.filter(x => !(
+          x.accountId === e0.accountId && String(x.ref || '') === String(e0.title || '') &&
+          Number(x.amount) === Number(e0.amount) && (x.type === 'in') === (e0.kind === 'income')));
+        DB.entries = DB.entries.filter(x => x.id !== e0.id);
+        dbSave(); render();
+        toastUndo(t('deleted'), LANG === 'bn' ? '\u09ab\u09bf\u09b0\u09bf\u09af\u09bc\u09c7 \u0986\u09a8\u09c1\u09a8' : 'Undo', () => {
+          DB = JSON.parse(snap); dbSave(); render(); toast(t('updated'));
+        });
+      });
+    },
+
+    delSale() {
+      const s0 = DB.sales.find(x => x.id === id);
+      if (!s0) return;
+      if (!isAdmin() && s0.userId !== SESSION.userId) return toast(t('noPermission'), 'err');
+      confirmDialog(t('deleteSaleMsg') + ' (' + s0.invoiceNo + ')', () => {
+        const snap = JSON.stringify(DB);
+        reverseSaleEffects(s0);
+        dbSave(); render();
+        toastUndo(t('deletedSale'), LANG === 'bn' ? '\u09ab\u09bf\u09b0\u09bf\u09af\u09bc\u09c7 \u0986\u09a8\u09c1\u09a8' : 'Undo', () => {
+          DB = JSON.parse(snap); dbSave(); render(); toast(t('updated'));
+        });
+      });
+    },
+
+    delPurchase() {
+      const pu = DB.purchases.find(x => x.id === id);
+      if (!pu) return;
+      if (!isAdmin()) return toast(t('noPermission'), 'err');
+      confirmDialog(t('deletePurchaseMsg'), () => {
+        const snap = JSON.stringify(DB);
+        const res = reversePurchaseEffects(pu);
+        if (res.blocked) { DB = JSON.parse(snap); return toast(t('deleteStockBlocked') + ' (' + res.blocked + ')', 'err'); }
+        dbSave(); render();
+        toastUndo(t('deletedPurchase'), LANG === 'bn' ? '\u09ab\u09bf\u09b0\u09bf\u09af\u09bc\u09c7 \u0986\u09a8\u09c1\u09a8' : 'Undo', () => {
+          DB = JSON.parse(snap); dbSave(); render(); toast(t('updated'));
+        });
+      });
+    },
+
+    delAccount() {
+      const a0 = DB.accounts.find(x => x.id === id);
+      if (!a0) return;
+      if (!isAdmin()) return toast(t('noPermission'), 'err');
+      const n = DB.transactions.filter(x => x.accountId === a0.id).length;
+      const bal = accountBalance(a0.id);
+      let msg = t('deleteAccountMsg');
+      if (n) msg += ` (${n} ${t('transactions')} \u00b7 \u09f3${money(bal)})`;
+      confirmDialog(msg, () => {
+        const snap = JSON.stringify(DB);
+        reverseAccountEffects(a0);
+        dbSave(); render();
+        toastUndo(t('deletedAccount'), LANG === 'bn' ? '\u09ab\u09bf\u09b0\u09bf\u09af\u09bc\u09c7 \u0986\u09a8\u09c1\u09a8' : 'Undo', () => {
+          DB = JSON.parse(snap); dbSave(); render(); toast(t('updated'));
         });
       });
     },
@@ -3469,6 +3645,51 @@ function manualContact(cb) {
     const n = document.getElementById('mcName').value, m = document.getElementById('mcTel').value;
     closeModal(); cb({ name: n, tel: m });
   };
+}
+
+/* ---------- delete & reverse -------------------------------------------
+   Deleting a document has to undo everything it did when it was created:
+   stock movements, money in/out of accounts, party dues.  Without that a
+   wrong entry would leave the books permanently crooked.                   */
+function reverseSaleEffects(s) {
+  (s.items || []).forEach(it => {
+    const p = DB.products.find(x => x.id === it.productId);
+    if (p) p.stock = Number(p.stock || 0) + Number(it.qty || 0);
+  });
+  /* the sale payment, any later due payment and any cash refund all carry
+     the invoice number as their reference — remove them together */
+  DB.transactions = DB.transactions.filter(x => String(x.ref || '') !== String(s.invoiceNo));
+  DB.returns = (DB.returns || []).filter(r => r.saleId !== s.id);
+  const party = partyOfSale(s);
+  DB.sales = DB.sales.filter(x => x.id !== s.id);
+  if (party) syncPartyDue(party);
+  return party;
+}
+function reversePurchaseEffects(pu) {
+  const items = pu.items || [];
+  for (const it of items) {
+    const p = DB.products.find(x => x.id === it.productId);
+    if (p && Number(p.stock || 0) < Number(it.qty || 0)) return { blocked: p.name };
+  }
+  items.forEach(it => {
+    const p = DB.products.find(x => x.id === it.productId);
+    if (p) p.stock = Number(p.stock || 0) - Number(it.qty || 0);
+  });
+  const ref = 'PUR-' + String(pu.id).slice(-5);
+  DB.transactions = DB.transactions.filter(x => String(x.ref || '') !== ref);
+  DB.returns = (DB.returns || []).filter(r => r.purchaseId !== pu.id);
+  const party = DB.parties.find(x => x.id === pu.partyId);
+  DB.purchases = DB.purchases.filter(x => x.id !== pu.id);
+  if (party) syncPartyDue(party);
+  return { party };
+}
+function reverseAccountEffects(a) {
+  DB.transactions = DB.transactions.filter(x => x.accountId !== a.id);
+  DB.sales.forEach(s => { if (s.accountId === a.id) { s.accountId = ''; s.paymentLabel = t('none'); } });
+  DB.purchases.forEach(p => { if (p.accountId === a.id) p.accountId = ''; });
+  (DB.entries || []).forEach(e => { if (e.accountId === a.id) e.accountId = ''; });
+  (DB.returns || []).forEach(r => { if (r.accountId === a.id) r.accountId = ''; });
+  DB.accounts = DB.accounts.filter(x => x.id !== a.id);
 }
 
 function doCheckout() {
@@ -3552,7 +3773,7 @@ function payPartyModal(partyId) {
   const due = partyDue(p);
   modal((isSup ? t('payPayment') : t('receivePayment')) + ' — ' + p.name, `<form id="ppForm" class="form-grid">
     <p>${esc(t('dueAmount'))}: <b>৳${money(due)}</b></p>
-    <div><label class="lbl">${esc(t('amount'))}</label><input class="inp" name="amount" inputmode="decimal" value="${due.toFixed(2)}"></div>
+    <div><label class="lbl">${esc(t('amount'))}</label><input class="inp" name="amount" inputmode="decimal" value="${numStr(due)}"></div>
     <div><label class="lbl">${esc(isSup ? t('paymentFrom') : t('paymentTo'))}</label>
       <select class="inp" name="accountId">${accountOptions(accts)}</select></div>
     <div><label class="lbl">${esc(t('note'))}</label><input class="inp" name="note"></div>
@@ -3586,7 +3807,7 @@ function adjustStockModal(pid) {
   const p = DB.products.find(x => x.id === pid); if (!p) return;
   modal(t('adjustStock') + ' — ' + p.name, `<form id="adjForm" class="form-grid">
     <p>${esc(t('stock'))}: <b>${p.stock} ${esc(unitLabel(p.unit))}</b></p>
-    <div><label class="lbl">${esc(t('quantity'))}</label><input class="inp" name="qty" inputmode="decimal" value="0"></div>
+    <div><label class="lbl">${esc(t('quantity'))}</label><input class="inp" name="qty" inputmode="decimal" value="" placeholder="0"></div>
     <p class="hint">${esc(t('stockAdjustNote'))}</p>
   </form>`, `<button class="btn ghost" data-act="closeModal">${t('cancel')}</button><button class="btn" id="adjOk">${t('save')}</button>`);
   document.getElementById('adjOk').onclick = () => {
@@ -3734,21 +3955,125 @@ function pwModal() {
   };
 }
 
+/* ---- category manager (product / customer / supplier) -------------------
+   Categories are created, renamed and deleted right here — from the very
+   dropdown that uses them.  Nothing is shown in Settings. */
+function catUsage(typ, c) {
+  if (!c) return 0;
+  if (typ === 'product') return DB.products.filter(p => p.businessId === bizId() && p.categoryId === c.id).length;
+  return DB.parties.filter(p => p.businessId === bizId() && p.type === typ && p.category === c.name).length;
+}
+function refreshCatSelect(typ, val) {
+  const partySel = document.querySelector('#partyForm [name="category"]');
+  const prodSel = document.querySelector('[name="categoryId"]');
+  const sel = typ === 'product' ? prodSel : partySel;
+  if (!sel) return;
+  const keep = val !== undefined ? val : sel.value;
+  if (typ === 'product') {
+    sel.innerHTML = '<option value="">—</option>' +
+      q.categories('product').map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  } else {
+    sel.innerHTML = `<option value="">— ${esc(t('selectCategory'))} —</option>` +
+      q.categories(typ).map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+  }
+  sel.value = keep;
+  if (sel.value !== keep) sel.value = '';
+}
+function refreshUnitSelect(val) {
+  const sel = document.getElementById('pUnit');
+  if (!sel) return;
+  const keep = val !== undefined ? val : sel.value;
+  sel.innerHTML = allUnits().map(u => `<option value="${esc(u.v)}">${esc(u.label)}</option>`).join('');
+  sel.value = keep;
+  if (sel.value !== keep) sel.value = '';
+}
 function catModal(quick, type) {
   const typ = type || 'product';
-  modal(typ === 'supplier' ? t('addSupplierCategory') : t('addCategory'), `<form id="catForm" class="form-grid">
-    <div><label class="lbl">${esc(t('categoryName'))}</label><input class="inp" name="name" required></div>
-  </form>`, `<button class="btn ghost" data-act="closeModal">${t('cancel')}</button><button class="btn" id="catOk">${t('save')}</button>`);
-  document.getElementById('catOk').onclick = () => {
-    const n = document.getElementById('catForm').name.value.trim(); if (!n) return;
+  const title = typ === 'product' ? t('categories') : (typ === 'supplier' ? t('supplierCategory') : t('category'));
+  modal(title, `<form id="catForm" class="form-grid" style="margin-bottom:6px">
+      <div style="grid-column:1/-1"><label class="lbl">${esc(t('addCategory'))}</label>
+        <div class="row"><input class="inp" name="name" required placeholder="${esc(t('categoryName'))}" style="flex:1;min-width:0">
+          <button class="btn" id="catAdd" type="button">${esc(t('add'))}</button></div></div>
+    </form>
+    <div id="catList" style="margin-top:6px"></div>`,
+    `<button class="btn ghost" data-act="closeModal">${esc(t('close'))}</button>`,
+    quick ? { stack: true } : undefined);
+  const list = document.getElementById('catList');
+  const paint = () => {
+    if (!list) return;
+    const cats = q.categories(typ).slice().sort((a, b) => a.name.localeCompare(b.name));
+    if (!cats.length) { list.innerHTML = `<p class="hint" style="margin:8px 0">${esc(t('noCategories'))}</p>`; return; }
+    list.innerHTML = cats.map(c => {
+      const n = catUsage(typ, c);
+      return `<div data-cid="${c.id}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #eef1f9">
+        <div style="min-width:0"><div style="font-weight:700;font-size:13px">${esc(c.name)}</div>
+          <div class="hint" style="margin:0">${n} ${esc(t('items'))}</div></div>
+        <div class="nowrap" style="display:flex;gap:6px">
+          <button class="icon-btn" data-cedit="${c.id}" title="${esc(t('edit'))}">✏️</button>
+          <button class="icon-btn" data-cdel="${c.id}" title="${esc(t('delete'))}">🗑️</button>
+        </div></div>`;
+    }).join('');
+    list.querySelectorAll('[data-cedit]').forEach(b => b.onclick = () => startEdit(b.dataset.cedit));
+    list.querySelectorAll('[data-cdel]').forEach(b => b.onclick = () => startDelete(b.dataset.cdel));
+  };
+  const startEdit = cid => {
+    const c = DB.categories.find(x => x.id === cid);
+    const row = list && list.querySelector(`[data-cid="${cid}"]`);
+    if (!c || !row) return;
+    row.innerHTML = `<input class="inp" id="catRename" value="${esc(c.name)}" style="flex:1;min-width:0">
+      <div class="nowrap" style="display:flex;gap:6px"><button class="btn" id="catRenameOk">${esc(t('save'))}</button>
+        <button class="btn ghost" id="catRenameNo">${esc(t('cancel'))}</button></div>`;
+    const inp = row.querySelector('#catRename');
+    setTimeout(() => { inp.focus(); inp.select(); }, 30);
+    const commit = () => {
+      const n = String(inp.value || '').trim();
+      if (!n) return toast(t('required'), 'err');
+      const dup = DB.categories.find(x => x.businessId === bizId() && x.type === typ && x.name.toLowerCase() === n.toLowerCase() && x.id !== c.id);
+      if (dup) return toast(t('alreadyExists'), 'err');
+      const old = c.name;
+      c.name = n;
+      if (typ !== 'product') DB.parties.forEach(p => { if (p.businessId === bizId() && p.type === typ && p.category === old) p.category = n; });
+      dbSave(); refreshCatSelect(typ, typ === 'product' ? undefined : n); paint(); toast(t('saved'));
+    };
+    row.querySelector('#catRenameOk').onclick = commit;
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } };
+    row.querySelector('#catRenameNo').onclick = paint;
+  };
+  const startDelete = cid => {
+    const c = DB.categories.find(x => x.id === cid);
+    const row = list && list.querySelector(`[data-cid="${cid}"]`);
+    if (!c || !row) return;
+    const n = catUsage(typ, c);
+    row.innerHTML = `<div style="min-width:0"><div style="font-weight:700;font-size:13px">${esc(c.name)}</div>
+        <div class="hint" style="margin:0;color:#c0392b">${esc(t(typ === 'product' ? 'deleteCategoryMsg' : 'deletePartyCatMsg'))}${n ? ' (' + n + ' ' + esc(t('items')) + ')' : ''}</div></div>
+      <div class="nowrap" style="display:flex;gap:6px"><button class="btn danger" id="catDelOk">${esc(t('delete'))}</button>
+        <button class="btn ghost" id="catDelNo">${esc(t('cancel'))}</button></div>`;
+    row.querySelector('#catDelNo').onclick = paint;
+    row.querySelector('#catDelOk').onclick = () => {
+      DB.categories = DB.categories.filter(x => x.id !== c.id);
+      if (typ === 'product') DB.products.forEach(p => { if (p.businessId === bizId() && p.categoryId === c.id) p.categoryId = ''; });
+      else DB.parties.forEach(p => { if (p.businessId === bizId() && p.type === typ && p.category === c.name) p.category = ''; });
+      dbSave(); refreshCatSelect(typ); paint(); toast(t('deleted'));
+    };
+  };
+  const form = document.getElementById('catForm');
+  const save = () => {
+    const inp = form.querySelector('[name="name"]');
+    const n = String(inp.value || '').trim();
+    if (!n) return toast(t('required'), 'err');
     const dup = DB.categories.find(c => c.businessId === bizId() && c.type === typ && c.name.toLowerCase() === n.toLowerCase());
-    if (dup) { toast(t('alreadyExists'), 'err'); return; }
+    if (dup) return toast(t('alreadyExists'), 'err');
     const c = { id: uid('c'), businessId: bizId(), type: typ, name: n };
     DB.categories.push(c);
-    dbSave(); closeModal();
-    if (quick) { const sel = document.querySelector('[name="categoryId"]'); if (sel) { sel.innerHTML += `<option value="${c.id}" selected>${esc(n)}</option>`; return; } }
-    render(); toast(t('saved'));
+    dbSave();
+    inp.value = '';
+    if (quick) refreshCatSelect(typ, typ === 'product' ? c.id : c.name);
+    paint(); toast(t('saved')); inp.focus();
   };
+  document.getElementById('catAdd').onclick = save;
+  form.querySelector('[name="name"]').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); save(); } };
+  form.onsubmit = e => { e.preventDefault(); save(); };
+  paint();
 }
 
 /* ---------- notifications ---------- */
