@@ -8,7 +8,7 @@
    - Offline still works: if the network fails we fall back to cache.
    ------------------------------------------------------------------ */
 
-const VERSION = 'v7';
+const VERSION = 'v12';
 const CACHE = 'nahar-erp-' + VERSION;
 const ASSETS = [
   './',

@@ -1,19 +1,26 @@
 {
+  "id": "./",
   "name": "Nahar Enterprise — Inventory Management",
   "short_name": "Nahar ERP",
   "description": "Complete bilingual inventory, POS & business management system. Works offline.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#eef2fb",
   "theme_color": "#5b5bf0",
   "lang": "en",
+  "dir": "ltr",
   "categories": [
     "business",
     "productivity",
     "finance"
   ],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "icon-192.png",

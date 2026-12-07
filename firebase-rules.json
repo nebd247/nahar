@@ -1,0 +1,72 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "nahar": {
+      ".read": "auth != null",
+      "$biz": {
+        "branches": {
+          "$branch": {
+            "records": {
+              "$col": {
+                "$rec": {
+                  ".write": "auth != null",
+                  ".validate": "newData.hasChild('id') || newData.child('deleted').val() === true"
+                }
+              }
+            }
+          }
+        },
+        "audit": {
+          "$id": {
+            ".write": "auth != null && (!data.exists() || newData.val() === data.val())",
+            ".validate": "newData.hasChildren(['at', 'action'])"
+          }
+        },
+        "devices": {
+          "$dev": {
+            ".write": "auth != null",
+            ".validate": "newData.hasChild('id')"
+          }
+        },
+        "meta": {
+          ".write": "auth != null"
+        }
+      }
+    },
+
+    "nahar2": {
+      ".read": "auth != null",
+      "$biz": {
+        "branches": {
+          "$branch": {
+            "records": {
+              "$col": {
+                "$rec": {
+                  ".write": "auth != null",
+                  ".validate": "newData.hasChild('id') || newData.child('deleted').val() === true"
+                }
+              }
+            }
+          }
+        },
+        "audit": {
+          "$id": {
+            ".write": "auth != null && (!data.exists() || newData.val() === data.val())",
+            ".validate": "newData.hasChildren(['at', 'action'])"
+          }
+        },
+        "devices": {
+          "$dev": {
+            ".write": "auth != null",
+            ".validate": "newData.hasChild('id')"
+          }
+        },
+        "meta": {
+          ".write": "auth != null"
+        }
+      }
+    }
+  }
+}

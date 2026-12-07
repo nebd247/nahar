@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nahar Enterprise v15 — শুরু করার সহজ গাইড</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#5b6779; --line:#e3e8f0; --bg:#f6f8fc;
+    --brand:#3b3bd6; --brand-soft:#eef0ff; --ok:#0f9d58; --warn:#b45309;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans Bengali","Hind Siliguri",-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.75; font-size:16px;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:28px 20px 70px}
+  header{
+    background:linear-gradient(135deg,#3b3bd6,#6d5efc); color:#fff;
+    border-radius:20px; padding:30px 28px; margin-bottom:26px;
+    box-shadow:0 14px 34px rgba(59,59,214,.22);
+  }
+  header h1{margin:0 0 8px; font-size:26px; line-height:1.4}
+  header p{margin:0; opacity:.92; font-size:15px}
+  .total{
+    display:inline-block; margin-top:14px; background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.28); border-radius:999px;
+    padding:6px 16px; font-size:14px; font-weight:600;
+  }
+  .step{
+    background:#fff; border:1px solid var(--line); border-radius:18px;
+    padding:24px 24px 20px; margin-bottom:18px; position:relative;
+    box-shadow:0 3px 12px rgba(15,23,42,.05);
+  }
+  .step-num{
+    position:absolute; top:-16px; left:24px;
+    width:44px; height:44px; border-radius:14px;
+    background:var(--brand); color:#fff; display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:20px; box-shadow:0 6px 16px rgba(59,59,214,.35);
+  }
+  .step h2{margin:14px 0 6px; font-size:20px}
+  .step .why{color:var(--muted); font-size:14.5px; margin:0 0 14px}
+  ol.doit{margin:0; padding-left:22px}
+  ol.doit li{margin-bottom:10px}
+  .btn-name{
+    display:inline-block; background:var(--brand-soft); color:#2b2bb0;
+    border:1px solid #d3d7ff; border-radius:7px; padding:1px 9px;
+    font-weight:700; font-size:14.5px; white-space:nowrap;
+  }
+  .path{
+    display:inline-block; background:#f1f5f9; border:1px solid #dbe3ee;
+    border-radius:7px; padding:1px 9px; font-size:14px; font-weight:600; color:#334155;
+  }
+  .box{
+    background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px;
+    padding:14px 16px; margin:14px 0; font-size:14.5px;
+  }
+  .box.warn{background:#fffbeb; border-color:#fcd34d; color:#7c2d12}
+  .box.ok{background:#f0fdf4; border-color:#86efac; color:#14532d}
+  code, .mono{
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13.5px;
+    background:#0f172a; color:#e2e8f0; padding:2px 7px; border-radius:6px;
+    word-break:break-all;
+  }
+  .copy-box{
+    background:#0f172a; color:#e2e8f0; border-radius:12px; padding:16px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px;
+    line-height:1.9; overflow-x:auto; margin:12px 0;
+  }
+  .copy-box .k{color:#93c5fd}
+  .copy-box .s{color:#86efac}
+  .check{list-style:none; padding:0; margin:14px 0 0}
+  .check li{
+    display:flex; gap:10px; align-items:flex-start; padding:9px 0;
+    border-bottom:1px solid #eef2f7; font-size:15px;
+  }
+  .check li:last-child{border-bottom:0}
+  .check .tick{
+    flex:0 0 22px; height:22px; border-radius:6px; border:2px solid #cbd5e1;
+    margin-top:2px;
+  }
+  h3.sec{
+    font-size:17px; margin:34px 0 12px; padding-left:12px;
+    border-left:4px solid var(--brand);
+  }
+  table{width:100%; border-collapse:collapse; font-size:14.5px; background:#fff; border-radius:12px; overflow:hidden}
+  th,td{border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top}
+  th{background:#f1f5f9; font-weight:700}
+  .pill{display:inline-block; border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:700}
+  .pill.g{background:#dcfce7; color:#166534}
+  .pill.a{background:#fef3c7; color:#92400e}
+  .footer{text-align:center; color:var(--muted); font-size:13.5px; margin-top:34px}
+  @media print{
+    body{background:#fff; font-size:12.5pt}
+    header{box-shadow:none}
+    .step{break-inside:avoid; box-shadow:none}
+    .step-num{box-shadow:none}
+  }
+</style>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Nahar Enterprise v15 — শুরু করার সহজ গাইড</h1>
+    <p>মোট ৪টি কাজ। প্রতিটি কাজে ২–৫ মিনিট। একবার করলেই আর কখনো করতে হবে না।</p>
+    <div class="total">⏱️ মোট সময়: প্রায় ১৫ মিনিট</div>
+  </header>
+
+  <div class="box ok">
+    <b>আগে জেনে রাখুন:</b> এই ৪টি কাজ না করলেও অ্যাপ চলবে — কিন্তু তখন প্রতিটি ফোন আলাদা থাকবে, এক ফোনের ডাটা অন্য ফোনে যাবে না। এই ৪টি কাজ করলেই সব শাখার ডাটা এক জায়গায় আসবে।
+  </div>
+
+  <!-- ============ STEP 1 ============ -->
+  <div class="step">
+    <div class="step-num">১</div>
+    <h2>Firebase-এ অ্যাকাউন্ট ও প্রজেক্ট খুলুন</h2>
+    <p class="why">Firebase হলো Google-এর বিনামূল্যে ডাটাবেস সার্ভিস। এখানেই আপনার সব শাখার ডাটা জমা থাকবে।</p>
+    <ol class="doit">
+      <li>ফোন বা কম্পিউটারের ব্রাউজারে যান: <code>firebase.google.com</code></li>
+      <li>উপরে ডানে <span class="btn-name">Sign in</span> চাপুন — আপনার <b>Gmail</b> দিয়ে লগইন করুন। (Gmail না থাকলে আগে একটি খুলে নিন)</li>
+      <li>লগইনের পর <span class="btn-name">Go to console</span> বা <span class="btn-name">Console</span> চাপুন</li>
+      <li><span class="btn-name">Create a project</span> / <span class="btn-name">Add project</span> চাপুন</li>
+      <li>নাম লিখুন: <span class="mono">nahar-erp</span> → <span class="btn-name">Continue</span></li>
+      <li>Google Analytics-এর সুইচ <b>বন্ধ</b> করে দিন (দরকার নেই) → <span class="btn-name">Create project</span></li>
+      <li>একটু অপেক্ষা করুন → <span class="btn-name">Continue</span></li>
+    </ol>
+    <div class="box warn">⚠️ এই ধাপে যে Gmail ব্যবহার করবেন, সেটি লিখে রাখুন। ভবিষ্যতে সেটিংস বদলাতে এটিই লাগবে।</div>
+  </div>
+
+  <!-- ============ STEP 2 ============ -->
+  <div class="step">
+    <div class="step-num">২</div>
+    <h2>ডাটাবেস তৈরি করুন</h2>
+    <p class="why">এটি আপনার ডাটার আসল ঘর।</p>
+    <ol class="doit">
+      <li>বাম দিকের মেনুতে <span class="path">Build</span> → <span class="btn-name">Realtime Database</span> চাপুন</li>
+      <li><span class="btn-name">Create Database</span> চাপুন</li>
+      <li>লোকেশন জিজ্ঞেস করলে <b>Singapore (asia-southeast1)</b> বেছে নিন → <span class="btn-name">Next</span></li>
+      <li>নিরাপত্তা মোডে <b>Start in locked mode</b> বেছে নিন → <span class="btn-name">Enable</span></li>
+      <li>এখন উপরে একটি লিংক দেখবেন, যেমন:<br>
+        <span class="mono">https://nahar-erp-default-rtdb.asia-southeast1.firebasedatabase.app</span><br>
+        <b>এই লিংকটি কপি করে কোথাও লিখে রাখুন</b> — ৪ নম্বর ধাপে লাগবে।</li>
+    </ol>
+    <div class="box">💡 লিংকটি না পেলে: উপরের ডাটাবেসের নামের পাশে থাকা লিংকে চাপ দিলেই কপি হয়।</div>
+  </div>
+
+  <!-- ============ STEP 3 ============ -->
+  <div class="step">
+    <div class="step-num">৩</div>
+    <h2>একটি “ক্লাউড অ্যাকাউন্ট” বানান</h2>
+    <p class="why">এটি আপনার অ্যাপের লগইন নয়। এটি শুধু ডাটাবেসে ঢোকার চাবি — সব ফোনে একই চাবি ব্যবহার হবে।</p>
+    <ol class="doit">
+      <li>বাম মেনুতে <span class="path">Build</span> → <span class="btn-name">Authentication</span> চাপুন</li>
+      <li><span class="btn-name">Get started</span> চাপুন</li>
+      <li><span class="path">Sign-in method</span> ট্যাবে যান → তালিকা থেকে <span class="btn-name">Email/Password</span> চাপুন</li>
+      <li>প্রথম সুইচটি <b>Enable</b> করুন → <span class="btn-name">Save</span></li>
+      <li>এখন <span class="path">Users</span> ট্যাবে যান → <span class="btn-name">Add user</span> চাপুন</li>
+      <li>Email: <span class="mono">owner@naharerp.com</span> &nbsp;(নিজের যা খুশি লিখতে পারেন)<br>
+          Password: কমপক্ষে ৮ অক্ষর, যেমন <span class="mono">Nahar@2025</span></li>
+      <li><span class="btn-name">Add user</span> চাপুন</li>
+    </ol>
+    <div class="box warn">
+      ⚠️ <b>এই ইমেইল ও পাসওয়ার্ড কাগজে লিখে রাখুন।</b> এটি হারালে সব ফোন নতুন করে সেট করতে হবে।
+    </div>
+  </div>
+
+  <!-- ============ STEP 4 ============ -->
+  <div class="step">
+    <div class="step-num">৪</div>
+    <h2>অ্যাপে তথ্যগুলো বসান</h2>
+    <p class="why">শেষ ধাপ — এখন অ্যাপকে বলতে হবে কোথায় ডাটা রাখবে।</p>
+    <ol class="doit">
+      <li>Firebase-এ বাম উপরের <b>⚙️ গিয়ার আইকন</b> → <span class="btn-name">Project settings</span> চাপুন</li>
+      <li>নিচে স্ক্রল করুন → <b>Your apps</b> অংশে <span class="btn-name">&lt;/&gt;</span> (Web) আইকনে চাপুন</li>
+      <li>নাম দিন <span class="mono">nahar-web</span> → <span class="btn-name">Register app</span></li>
+      <li>এখন এমন একটি বাক্স দেখবেন:</li>
+    </ol>
+    <div class="copy-box">
+      <span class="k">apiKey</span>: <span class="s">"AIzaSy...................."</span>,<br>
+      <span class="k">databaseURL</span>: <span class="s">"https://nahar-erp-default-rtdb.asia-southeast1.firebasedatabase.app"</span>,
+    </div>
+    <ol class="doit" start="5">
+      <li>এই <b>দুটি</b> মান কপি করুন — <span class="mono">apiKey</span> আর <span class="mono">databaseURL</span></li>
+      <li>এখন <b>মাস্টার ফোনে</b> অ্যাপ খুলুন → <span class="path">Settings</span> → <b>☁️ Cloud Sync</b> কার্ড → <span class="btn-name">Cloud settings</span></li>
+      <li>৪টি ঘর পূরণ করুন:
+        <ul>
+          <li><b>Database URL</b> → উপরের লিংক (https:// ছাড়া হলেও চলবে)</li>
+          <li><b>Web API key</b> → <span class="mono">AIza...</span> দিয়ে শুরু হওয়া কোড</li>
+          <li><b>Cloud account email</b> → ধাপ ৩-এর ইমেইল</li>
+          <li><b>Cloud account password</b> → ধাপ ৩-এর পাসওয়ার্ড</li>
+        </ul>
+      </li>
+      <li><span class="btn-name">Save &amp; connect</span> চাপুন</li>
+      <li>সবুজ বার্তা এলেই কাজ শেষ ✅</li>
+    </ol>
+  </div>
+
+  <!-- ============ STEP 5 ============ -->
+  <div class="step">
+    <div class="step-num">৫</div>
+    <h2>নিরাপত্তার তালা লাগান (খুব জরুরি)</h2>
+    <p class="why">এটি না করলে ডাটাবেস যে কেউ পড়তে পারবে। মাত্র ৩০ সেকেন্ডের কাজ।</p>
+    <ol class="doit">
+      <li>Firebase Console → <span class="path">Build</span> → <span class="btn-name">Realtime Database</span></li>
+      <li>উপরে <span class="path">Rules</span> ট্যাব চাপুন</li>
+      <li>ভেতরের সব লেখা মুছে ফেলুন (Ctrl+A তারপর Delete)</li>
+      <li>প্যাকেজের <span class="mono">firebase-rules.json</span> ফাইলটি খুলে পুরোটা কপি-পেস্ট করুন</li>
+      <li><span class="btn-name">Publish</span> চাপুন</li>
+    </ol>
+    <div class="box ok">✅ এখন আপনার ডাটা শুধু আপনার অ্যাকাউন্টই পড়তে ও লিখতে পারবে।</div>
+  </div>
+
+  <!-- ============ STEP 6 ============ -->
+  <div class="step">
+    <div class="step-num">৬</div>
+    <h2>নতুন ফোন (শাখা) যোগ করুন</h2>
+    <p class="why">প্রতিটি শাখার ফোন একবারই যোগ করতে হবে।</p>
+    <ol class="doit">
+      <li><b>মাস্টার ফোনে:</b> <span class="path">Settings</span> → <span class="btn-name">📱 Devices</span> → শাখা বেছে নিন → <span class="btn-name">Generate code</span></li>
+      <li>৬ ডিজিটের একটি কোড দেখাবে (যেমন <span class="mono">824305</span>) — এটি ২৪ ঘণ্টা বৈধ</li>
+      <li><b>নতুন ফোনে:</b> অ্যাপ খুলুন → <span class="path">Settings</span> → <span class="btn-name">📱 Devices</span> → কোডটি লিখুন + শাখা বেছে নিন → <span class="btn-name">Activate</span></li>
+      <li>তারপর নতুন ফোনেও <b>Cloud settings</b>-এ একই ৪টি তথ্য দিন → <span class="btn-name">Save &amp; connect</span></li>
+      <li>নতুন ফোনে লগইন করুন <b>শাখা এডমিনের নিজের</b> মোবাইল ও পাসওয়ার্ড দিয়ে (সুপার এডমিনের নয়)</li>
+    </ol>
+    <div class="box warn">🔒 শাখা ডিভাইসে কখনো সুপার এডমিন লগইন করবেন না।</div>
+  </div>
+
+  <!-- ============ CHECKLIST ============ -->
+  <h3 class="sec">আমার কাজ শেষ হয়েছে কি? — মিলিয়ে নিন</h3>
+  <ul class="check">
+    <li><span class="tick"></span><span>Firebase-এ প্রজেক্ট তৈরি হয়েছে</span></li>
+    <li><span class="tick"></span><span>Realtime Database তৈরি হয়েছে (Singapore)</span></li>
+    <li><span class="tick"></span><span>Email/Password চালু হয়েছে ও একটি ইউজার তৈরি হয়েছে</span></li>
+    <li><span class="tick"></span><span>অ্যাপে Cloud settings-এ ৪টি ঘর পূরণ করে “Save &amp; connect” সবুজ হয়েছে</span></li>
+    <li><span class="tick"></span><span>Rules ট্যাবে firebase-rules.json পেস্ট করে Publish করা হয়েছে</span></li>
+    <li><span class="tick"></span><span>রিকভারি কোড (NHAR-XXXX-XXXX-XXXX) কাগজে লেখা হয়েছে</span></li>
+    <li><span class="tick"></span><span>Settings → Export Backup দিয়ে একটি ব্যাকআপ ফাইল রাখা হয়েছে</span></li>
+  </ul>
+
+  <!-- ============ DAILY ============ -->
+  <h3 class="sec">এরপর প্রতিদিন মাত্র ৩ মিনিট</h3>
+  <table>
+    <tr><th style="width:34%">কখন</th><th>কী করবেন</th></tr>
+    <tr><td>দিনের শেষে</td><td><span class="path">Settings</span> → <b>🔒 Day close</b> → আজকের দিন ক্লোজ করুন</td></tr>
+    <tr><td>সপ্তাহে একবার</td><td><span class="path">Settings</span> → <b>⬇ Export Backup</b> → ফাইলটি Google Drive-এ রাখুন</td></tr>
+    <tr><td>মাসে একবার</td><td>Backup + <b>📜 Audit log → Export CSV</b> — আলাদা জায়গায় রাখুন</td></tr>
+    <tr><td>ভুল হলে</td><td><span class="path">Settings</span> → <b>✏️ Corrections</b> → অনুরোধ পাঠান → সুপার এডমিন ঠিক করবেন</td></tr>
+  </table>
+
+  <!-- ============ TROUBLE ============ -->
+  <h3 class="sec">আটকে গেলে</h3>
+  <table>
+    <tr><th style="width:44%">যা দেখছেন</th><th>কারণ ও সমাধান</th></tr>
+    <tr><td>“Cloud email/password is wrong”</td><td>ধাপ ৩-এর ইমেইল/পাসওয়ার্ড মিলছে না — আবার দেখে লিখুন</td></tr>
+    <tr><td>“Permission denied”</td><td>Rules ঠিকমতো Publish হয়নি — ধাপ ৫ আবার করুন</td></tr>
+    <tr><td>“Waiting to upload” কমছে না</td><td>ইন্টারনেট নেই, অথবা Database URL ভুল</td></tr>
+    <tr><td>ডিভাইস ব্লক হয়ে গেছে</td><td>মাস্টার → Devices → <b>Allow</b></td></tr>
+    <tr><td>দিন ভুলে ক্লোজ হয়েছে</td><td>মাস্টার → Day close → <b>🔓 Reopen</b></td></tr>
+    <tr><td>মাস্টার ফোন নষ্ট</td><td>নতুন ফোনে সুপার এডমিন লগইন → <b>👑 Make this the master</b> → রিকভারি কোড দিন</td></tr>
+  </table>
+
+  <div class="footer">
+    Nahar Enterprise v15 · শুরু করার সহজ গাইড · ২০২৫
+  </div>
+</div>
+</body>
+</html>
