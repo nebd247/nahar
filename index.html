@@ -463,6 +463,11 @@ textarea.inp{resize:vertical;min-height:64px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.err{background:linear-gradient(180deg,#ef4b6b,#d63a58)}
 .toast.ok{background:linear-gradient(180deg,#22c07a,#12995c)}
+/* toast with an Undo action */
+.toast.undo-toast{display:flex;align-items:center;gap:14px;pointer-events:auto;padding-right:12px}
+.toast-undo{border:0;border-radius:9px;padding:7px 14px;font:800 12px/1 system-ui,sans-serif;
+  background:rgba(255,255,255,.22);color:#fff;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.toast-undo:hover{background:rgba(255,255,255,.36)}
 
 /* ============ SCANNER ============ */
 .scan-box{position:relative;width:100%;aspect-ratio:4/3;background:#0e1220;border-radius:14px;overflow:hidden;margin-bottom:12px}
@@ -760,11 +765,48 @@ html,body{overflow-x:hidden;max-width:100%}
 .topbar .tb-right .biz-select{width:100%}
 @media(max-width:420px){.topbar .tb-right .biz-pick{max-width:none}}
 
-/* app name above the login / create-account card */
+/* app name above the login / create-account card (legacy, kept for safety) */
 .auth-brand-name{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:-6px 0 18px;
   background:linear-gradient(92deg,#2f7cf6,#7b3ff2 55%,#e11d74);-webkit-background-clip:text;
   background-clip:text;-webkit-text-fill-color:transparent;color:#5b5bf0}
 @media(max-width:420px){.auth-brand-name{font-size:19px;margin:-4px 0 14px}}
+
+/* ---- full-width brand banner at the very top of the auth card ---- */
+.auth-banner{
+  position:relative;overflow:hidden;flex:0 0 auto;
+  margin:-44px -46px 24px;padding:20px 26px;
+  display:flex;align-items:center;gap:14px;
+  background:linear-gradient(120deg,#4a4ae0 0%,#7a5cf5 52%,#12b8c9 135%);
+  color:#fff;border-radius:0 0 20px 20px;
+  box-shadow:0 14px 30px -18px rgba(58,58,180,.8);
+}
+.auth-banner:before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%);
+  top:-150px;right:-80px;pointer-events:none}
+.auth-banner:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%);
+  bottom:-110px;left:-40px;pointer-events:none}
+.auth-banner-logo{width:46px;height:46px;border-radius:13px;background:#fff;padding:3px;
+  object-fit:contain;flex:0 0 auto;position:relative;z-index:1;
+  box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}
+.auth-banner-txt{min-width:0;flex:1;position:relative;z-index:1}
+.auth-banner-txt b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(20,20,80,.25)}
+.auth-banner-txt small{display:block;font-size:11.5px;font-weight:600;opacity:.92;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.auth-banner .lang-btn{position:relative;z-index:1;flex:0 0 auto;
+  background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);color:#fff;
+  box-shadow:none;backdrop-filter:blur(4px)}
+.auth-banner .lang-btn:hover{background:rgba(255,255,255,.32);color:#fff;transform:translateY(-1px)}
+.auth-body{width:100%;margin:auto 0;display:flex;flex-direction:column;justify-content:center}
+@media(max-width:600px){
+  .auth-body{margin:0;justify-content:flex-start}
+  .auth-banner{margin:-30px -22px 20px;padding:16px 18px;border-radius:0 0 16px 16px;gap:11px}
+  .auth-banner-logo{width:40px;height:40px;border-radius:11px}
+  .auth-banner-txt b{font-size:17px}
+  .auth-banner-txt small{font-size:10.5px}
+}
+@media(max-width:380px){.auth-banner-txt small{display:none}}
 
 </style>
   <script>
@@ -1186,7 +1228,8 @@ const LOGIN_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAFACAIAAA
 
 let DB = null;
 let SESSION = { userId: null, businessId: null };
-let S = { view: 'dashboard', cart: [], editId: null, search: '', privacy: false, cartCustomer: {}, purchaseRows: [] };
+let S = { view: 'dashboard', cart: [], editId: null, search: '', privacy: false, cartCustomer: {}, purchaseRows: [],
+  purForm: { partyId: '', date: '', accountId: '', paid: '', dueDate: '', paidTouched: false } };
 
 function uid(p) { return (p || '') + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); }
 function emptyDB() {
@@ -1199,16 +1242,58 @@ function dbLoad() {
   /* legacy categories had no type -> product */
   DB.categories.forEach(c => { if (!c.type) c.type = 'product'; });
   ['users','businesses','products','categories','parties','accounts','sales','purchases','returns','transactions','entries','units','notifications','passwordRequests'].forEach(k => { if (!Array.isArray(DB[k])) DB[k] = []; });
+  /* --- one-time migration: link old bills to parties, split opening due --- */
+  try {
+    DB.sales.forEach(s => { if (!s.partyId) { const p = partyOfSale(s); if (p) s.partyId = p.id; } });
+    DB.parties.forEach(p => {
+      if (p.openingDue === undefined) {
+        const bills = p.type === 'supplier' ? partyPurchases(p) : partySales(p);
+        const open = bills.reduce((a, x) => a + Math.max(0, Number(x.total) - Number(x.paid)), 0);
+        p.openingDue = Math.max(0, Number(p.due || 0) - open);
+      }
+      syncPartyDue(p);
+    });
+  } catch (e) { console.warn('due migration skipped', e); }
   try { SESSION = JSON.parse(localStorage.getItem(SESSION_KEY)) || { userId: null, businessId: null }; } catch (e) { SESSION = { userId: null, businessId: null }; }
   try { S.privacy = localStorage.getItem('nahar_privacy') === '1'; } catch (e) { S.privacy = false; }
 }
-function dbSave() { try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch (e) { console.warn('save failed', e); } }
+function dbSave() {
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(DB));
+    return true;
+  } catch (e) {
+    console.error('save failed', e);
+    const quota = e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014);
+    try {
+      toast(quota
+        ? (LANG === 'bn'
+          ? 'ডিভাইসের স্টোরেজ পূর্ণ! ব্যাকআপ নিয়ে ছবি বা পুরোনো ডেটা মুছুন।'
+          : 'Device storage is full! Export a backup, then remove old data or photos.')
+        : (LANG === 'bn' ? 'ডেটা সেভ করা যায়নি!' : 'Could not save data!'), 'err');
+    } catch (x) {}
+    return false;
+  }
+}
 function saveSession() { try { localStorage.setItem(SESSION_KEY, JSON.stringify(SESSION)); } catch (e) {} }
 
 /* ---------- helpers ---------- */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const money = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const todayStr = () => new Date().toISOString().slice(0, 10);
+const pad2 = n => String(n).padStart(2, '0');
+/* local (device) calendar date, so a 1am sale in Dhaka is not dated yesterday */
+const localDateStr = d => {
+  const x = d ? new Date(d) : new Date();
+  if (isNaN(x.getTime())) return '';
+  return x.getFullYear() + '-' + pad2(x.getMonth() + 1) + '-' + pad2(x.getDate());
+};
+/* normalise any stored date (ISO timestamp or plain date) to a local Y-M-D key */
+const dateKey = v => {
+  if (!v) return '';
+  const str = String(v);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+  return localDateStr(str);
+};
+const todayStr = () => localDateStr();
 const nowISO = () => new Date().toISOString();
 const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
 const hideAmt = v => S.privacy ? '*****' : money(v);
@@ -1242,7 +1327,7 @@ function bizName(id) { const b = DB.businesses.find(x => x.id === id); return b 
 
 /* scoped queries */
 const q = {
-  products: () => DB.products.filter(p => p.businessId === bizId()),
+  products: () => DB.products.filter(p => p.businessId === bizId() && !p.archived),
   categories: (type) => DB.categories.filter(c => c.businessId === bizId() && (!type || (c.type || 'product') === type)),
   parties: (type) => DB.parties.filter(p => p.businessId === bizId() && (!type || p.type === type)),
   accounts: () => DB.accounts.filter(a => a.businessId === bizId()),
@@ -1273,12 +1358,22 @@ function addTx(businessId, accountId, type, amount, ref, note) {
   if (!accountId || !amount) return;
   DB.transactions.push({ id: uid('tx'), businessId, accountId, type, amount: Number(amount), ref: ref || '', note: note || '', date: nowISO(), userId: SESSION.userId });
 }
+function accountOptions(accts, selectedId) {
+  const list = accts || [];
+  const sel = selectedId || (list[0] && list[0].id) || '';
+  return '<option value="">\u2014 ' + esc(t('none')) + ' \u2014</option>' +
+    list.map(a => `<option value="${a.id}"${a.id === sel ? ' selected' : ''}>${esc(a.name)}</option>`).join('');
+}
 function notify(text, businessId, type) {
   DB.notifications.push({ id: uid('n'), text, businessId: businessId || null, type: type || 'info', read: false, createdAt: nowISO() });
 }
 function invoiceNo() {
-  const n = q.sales().length + 1;
-  return 'INV-' + String(n).padStart(5, '0');
+  /* highest existing number + 1 — length+1 repeats after a deletion */
+  const max = q.sales().reduce((m, s) => {
+    const n = parseInt(String(s.invoiceNo || '').replace(/\D/g, ''), 10);
+    return isFinite(n) && n > m ? n : m;
+  }, 0);
+  return 'INV-' + String(max + 1).padStart(5, '0');
 }
 function stockOf(pid) { const p = DB.products.find(x => x.id === pid); return p ? Number(p.stock || 0) : 0; }
 function lowStockList() { return q.products().filter(p => Number(p.stock) <= Number(p.stockWarning || 0)); }
@@ -1286,7 +1381,43 @@ function expiringList(days) {
   const d = days || 30;
   return q.products().filter(p => p.expiryDate && daysBetween(todayStr(), p.expiryDate) <= d);
 }
-function saleDue(s) { return Math.max(0, Number(s.total) - Number(s.paid)); }
+function saleDue(s) { return Math.max(0, Number(s.total) - Number(s.paid) - Number(s.returned || 0)); }
+
+/* ---------- party <-> bill linking -------------------------------------
+   A party's due is never stored as a loose number any more: it is always
+   openingDue + (unpaid amount of that party's bills).  That way paying from
+   the Parties page and paying from the Sales page can never disagree.      */
+function partyOfSale(s) {
+  if (!s) return null;
+  if (s.partyId) {
+    const p = DB.parties.find(x => x.id === s.partyId);
+    if (p) return p;
+  }
+  if (!s.customerMobile && !s.customerName) return null;
+  return DB.parties.find(x => x.businessId === s.businessId && x.type === 'customer' &&
+    ((s.customerMobile && x.mobile === s.customerMobile) ||
+     (!s.customerMobile && (x.name || '').toLowerCase() === (s.customerName || '').toLowerCase()))) || null;
+}
+function partySales(p) {
+  if (!p) return [];
+  return DB.sales.filter(s => s.businessId === p.businessId && partyOfSale(s) === p)
+    .sort((a, b) => (a.date || '') > (b.date || '') ? 1 : -1);
+}
+function partyPurchases(p) {
+  if (!p) return [];
+  return DB.purchases.filter(x => x.businessId === p.businessId && x.partyId === p.id)
+    .sort((a, b) => (a.date || '') > (b.date || '') ? 1 : -1);
+}
+function partyDue(p) {
+  if (!p) return 0;
+  const open = Number(p.openingDue || 0);
+  if (p.type === 'supplier') {
+    return open + partyPurchases(p).reduce((a, x) => a + Math.max(0, Number(x.total) - Number(x.paid) - Number(x.returned || 0)), 0);
+  }
+  return open + partySales(p).reduce((a, s) => a + saleDue(s), 0);
+}
+/* keep the legacy p.due field in sync so older code / backups stay readable */
+function syncPartyDue(p) { if (p) p.due = partyDue(p); return p; }
 
 </script>
   <script>
@@ -1299,18 +1430,53 @@ function toast(msg, type) {
   document.body.appendChild(el);
   setTimeout(() => el.classList.add('show'), 10);
   setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 2600);
+  return el;
+}
+/* toast with an Undo button — used for deletions so nothing is lost by mistake */
+function toastUndo(msg, undoLabel, onUndo) {
+  const el = document.createElement('div');
+  el.className = 'toast ok undo-toast';
+  const txt = document.createElement('span');
+  txt.textContent = msg;
+  const btn = document.createElement('button');
+  btn.textContent = undoLabel || 'Undo';
+  btn.className = 'toast-undo';
+  el.appendChild(txt); el.appendChild(btn);
+  document.body.appendChild(el);
+  let gone = false;
+  const hide = () => {
+    if (gone) return; gone = true;
+    el.classList.remove('show'); setTimeout(() => el.remove(), 300);
+  };
+  btn.onclick = () => { hide(); try { onUndo(); } catch (e) {} };
+  setTimeout(() => el.classList.add('show'), 10);
+  setTimeout(hide, 7000);
+  return el;
 }
 
+/* ---------- modal stack ----------
+   Modals can be layered (e.g. the barcode scanner opens on top of the
+   product form). Without a stack, opening the scanner used to destroy
+   the form underneath, which looked like the page had refreshed. */
+function modalLayers() {
+  return Array.prototype.slice.call(document.querySelectorAll('.modal-overlay'));
+}
+function closeAllModals() {
+  modalLayers().forEach(m => { if (m.__onClose) { try { m.__onClose(); } catch (e) {} } m.remove(); });
+}
 function modal(title, body, footer, opts) {
-  closeModal();
+  const stack = !!(opts && opts.stack);
+  if (!stack) closeAllModals();          // normal modals replace everything
   const wrap = document.createElement('div');
   wrap.className = 'modal-overlay';
-  wrap.id = 'modalOverlay';
+  wrap.id = stack ? '' : 'modalOverlay';
+  wrap.style.zIndex = 200 + modalLayers().length * 2;
   wrap.innerHTML = `<div class="modal ${opts && opts.wide ? 'wide' : ''}">
       <div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn" data-act="closeModal">✕</button></div>
       <div class="modal-body">${body}</div>
       ${footer ? `<div class="modal-foot">${footer}</div>` : ''}
     </div>`;
+  if (opts && typeof opts.onClose === 'function') wrap.__onClose = opts.onClose;
   document.body.appendChild(wrap);
   setTimeout(() => wrap.classList.add('show'), 10);
   wrap.addEventListener('click', e => { if (e.target === wrap) closeModal(); });
@@ -1320,7 +1486,22 @@ function modal(title, body, footer, opts) {
   }
   return wrap;
 }
-function closeModal() { const m = document.getElementById('modalOverlay'); if (m) m.remove(); }
+/* closes the top-most modal only */
+function closeModal() {
+  const layers = modalLayers();
+  const m = layers[layers.length - 1];
+  if (!m) return;
+  if (m.__onClose) { try { m.__onClose(); } catch (e) {} }
+  m.remove();
+}
+/* A form inside a modal must never submit natively — that reloads the
+   whole page (and used to look like a "refresh" after a barcode scan). */
+document.addEventListener('submit', e => {
+  if (e.target && e.target.closest && e.target.closest('.modal-overlay')) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+}, true);
 
 function confirmDialog(msg, onYes, danger) {
   modal(t('confirm'), `<p class="confirm-msg">${esc(msg)}</p>`,
@@ -1378,11 +1559,18 @@ async function openScanner(onCode) {
       <button class="btn" id="scanManualOk">${esc(t('ok'))}</button>
     </div>
     ${!hasApi || !secure ? `<p class="hint">${esc(t('cameraHelp'))}</p>` : ''}`;
-  modal(t('scan'), body);
+  modal(t('scan'), body, null, { stack: true, onClose: stopScan });
   const input = document.getElementById('scanManual');
   const status = document.getElementById('scanStatus');
   setTimeout(() => input && input.focus(), 200);
-  const done = code => { if (!code) return; closeModal(); stopScan(); onCode(String(code).trim()); };
+  let finished = false;
+  const done = code => {
+    if (finished || !code) return;
+    finished = true;
+    stopScan();
+    closeModal();                 // closes the scanner only, form stays open
+    onCode(String(code).trim());
+  };
   document.getElementById('scanManualOk').onclick = () => done(input.value);
   input.onkeydown = e => { if (e.key === 'Enter') done(input.value); };
 
@@ -1399,6 +1587,7 @@ async function openScanner(onCode) {
     window.__scanStream = stream;
     video.srcObject = stream;
     await video.play().catch(() => {});
+    if (!document.body.contains(video)) { stopScan(); return; }   // scanner closed while camera was starting
     if ('BarcodeDetector' in window) {
       if (status) status.textContent = t('scanHint');
       const det = new BarcodeDetector({ formats: ['code_128','ean_13','ean_8','code_39','upc_a','upc_e','qr_code','itf','codabar'] });
@@ -1669,16 +1858,21 @@ function renderAuth() {
   return `<div class="auth-wrap">
     ${brandPanel()}
     <div class="auth-card">
-      <div class="auth-top">
-        <div class="auth-logo"><img src="${LOGIN_LOGO}" alt="Nahar Enterprise" class="login-logo"></div>
+      <div class="auth-banner">
+        <img src="${LOGIN_LOGO}" alt="${esc(t('appName'))}" class="auth-banner-logo">
+        <div class="auth-banner-txt">
+          <b>${esc(t('appName'))}</b>
+          <small>${esc(t('tagline'))}</small>
+        </div>
         <button class="lang-btn" data-act="toggleLang">${LANG === 'bn' ? 'ENG' : 'বাংলা'}</button>
       </div>
-      <div class="auth-brand-name">${esc(t('appName'))}</div>
-      ${inner}
-      <div class="auth-legal">
-        <a href="#" data-act="legal" data-kind="terms">${esc(t('terms'))}</a> ·
-        <a href="#" data-act="legal" data-kind="privacy">${esc(t('privacyPolicy'))}</a>
-        <div class="muted small">${esc(t('copyright'))}</div>
+      <div class="auth-body">
+        ${inner}
+        <div class="auth-legal">
+          <a href="#" data-act="legal" data-kind="terms">${esc(t('terms'))}</a> ·
+          <a href="#" data-act="legal" data-kind="privacy">${esc(t('privacyPolicy'))}</a>
+          <div class="muted small">${esc(t('copyright'))}</div>
+        </div>
       </div>
     </div>
   </div>`;
@@ -1957,16 +2151,17 @@ function emptyState(txt, icon) {
 function viewDashboard() {
   const sales = q.sales(), prods = q.products(), accts = q.accounts();
   const today = todayStr();
-  const tSales = sales.filter(s => (s.date || '').slice(0, 10) === today);
+  const tSales = sales.filter(s => dateKey(s.date) === today);
   const todayTotal = tSales.reduce((a, s) => a + Number(s.total), 0);
   const todayProfit = tSales.reduce((a, s) => a + s.items.reduce((b, it) => b + (Number(it.price) - Number(it.cost || 0)) * Number(it.qty), 0), 0);
-  const totalDue = sales.reduce((a, s) => a + saleDue(s), 0);
+  const totalDue = sales.reduce((a, s) => a + saleDue(s), 0) +
+    q.parties('customer').reduce((a, p) => a + Number(p.openingDue || 0), 0);
   const stockValue = prods.reduce((a, p) => a + Number(p.stock || 0) * Number(p.costPrice || 0), 0);
   const low = lowStockList(), exp = expiringList(30);
   const cashPos = accts.reduce((a, x) => a + accountBalance(x.id), 0);
   const recent = sales.slice().sort((a, b) => (b.date > a.date ? 1 : -1)).slice(0, 6);
   const entries = q.entries();
-  const tEntries = entries.filter(e => (e.date || '').slice(0, 10) === today);
+  const tEntries = entries.filter(e => dateKey(e.date) === today);
   const todayIncome = tEntries.filter(e => e.type === 'income').reduce((a, e) => a + Number(e.amount), 0);
   const todayExpense = tEntries.filter(e => e.type === 'expense').reduce((a, e) => a + Number(e.amount), 0);
   const dues = sales.filter(s => saleDue(s) > 0).sort((a, b) => (a.dueDate || '9999') > (b.dueDate || '9999') ? 1 : -1).slice(0, 5);
@@ -1975,8 +2170,8 @@ function viewDashboard() {
   const days = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date(); d.setDate(d.getDate() - i);
-    const ds = d.toISOString().slice(0, 10);
-    days.push({ ds, label: d.toLocaleDateString(LANG === 'bn' ? 'bn-BD' : 'en-GB', { weekday: 'short' }), v: sales.filter(s => (s.date || '').slice(0, 10) === ds).reduce((a, s) => a + Number(s.total), 0) });
+    const ds = localDateStr(d);
+    days.push({ ds, label: d.toLocaleDateString(LANG === 'bn' ? 'bn-BD' : 'en-GB', { weekday: 'short' }), v: sales.filter(s => dateKey(s.date) === ds).reduce((a, s) => a + Number(s.total), 0) });
   }
   const maxV = Math.max(1, ...days.map(d => d.v));
 
@@ -2303,7 +2498,11 @@ function viewPurchases() {
   if (!can('purchase')) return `<div class="card">${emptyState(t('permissionDenied'), '🔒')}</div>`;
   const sups = q.parties('supplier'), accts = q.accounts(), prods = q.products();
   const rows = S.purchaseRows || [];
+  if (!S.purForm) S.purForm = { partyId: '', date: '', accountId: '', paid: '', dueDate: '', paidTouched: false };
+  const pf = S.purForm;
+  if (!pf.date) pf.date = todayStr();
   const total = rows.reduce((a, r) => a + Number(r.qty || 0) * Number(r.cost || 0), 0);
+  const paidShown = pf.paidTouched ? pf.paid : total.toFixed(2);
   const list = q.purchases().slice().sort((a, b) => b.date > a.date ? 1 : -1);
   return `${pageHead(t('purchases'), `${list.length} ${t('items')}`, '')}
   <div class="card">
@@ -2312,9 +2511,9 @@ function viewPurchases() {
       <div><label class="lbl">${esc(t('supplier'))}</label>
         <div class="row"><select class="inp" id="purParty">
           <option value="">— ${esc(t('selectProduct'))} —</option>
-          ${sups.map(s => `<option value="${s.id}">${esc(s.name)}${s.mobile ? ' · ' + esc(s.mobile) : ''}</option>`).join('')}
+          ${sups.map(s => `<option value="${s.id}"${pf.partyId === s.id ? ' selected' : ''}>${esc(s.name)}${s.mobile ? ' · ' + esc(s.mobile) : ''}</option>`).join('')}
         </select><button class="btn ghost" data-act="partyModal" data-type="supplier">➕</button></div></div>
-      <div><label class="lbl">${esc(t('date'))}</label><input class="inp" id="purDate" type="date" value="${todayStr()}"></div>
+      <div><label class="lbl">${esc(t('date'))}</label><input class="inp" id="purDate" type="date" value="${esc(pf.date)}"></div>
     </div>
     <div class="table-wrap" style="margin-top:12px"><table class="tbl">
       <thead><tr><th>${esc(t('item'))}</th><th class="c">${esc(t('qty'))}</th><th class="c">${esc(t('cost'))}</th><th class="r">${esc(t('total'))}</th><th></th></tr></thead>
@@ -2331,9 +2530,9 @@ function viewPurchases() {
     <button class="btn ghost" data-act="purAddRow" style="margin-top:8px">➕ ${esc(t('addRow'))}</button>
     <div class="grid3" style="margin-top:12px">
       <div><label class="lbl">${esc(t('paymentFrom'))}</label><select class="inp" id="purAccount">
-        <option value="">— ${esc(t('none'))} —</option>${accts.map(a => `<option value="${a.id}">${esc(a.name)} (৳${money(accountBalance(a.id))})</option>`).join('')}</select></div>
-      <div><label class="lbl">${esc(t('paid'))}</label><input class="inp" id="purPaid" inputmode="decimal" value="${total.toFixed(2)}"></div>
-      <div><label class="lbl">${esc(t('dueDate'))}</label><input class="inp" id="purDueDate" type="date"></div>
+        <option value="">— ${esc(t('none'))} —</option>${accts.map(a => `<option value="${a.id}"${pf.accountId === a.id ? ' selected' : ''}>${esc(a.name)} (৳${money(accountBalance(a.id))})</option>`).join('')}</select></div>
+      <div><label class="lbl">${esc(t('paid'))}</label><input class="inp" id="purPaid" inputmode="decimal" value="${esc(paidShown)}"></div>
+      <div><label class="lbl">${esc(t('dueDate'))}</label><input class="inp" id="purDueDate" type="date" value="${esc(pf.dueDate)}"></div>
     </div>
     <div class="totals-box"><div class="grand"><span>${esc(t('grandTotal'))}</span><b>৳${money(total)}</b></div></div>
     <button class="btn big block" data-act="savePurchase" ${!rows.length ? 'disabled' : ''}>💾 ${esc(t('save'))}</button>
@@ -2344,7 +2543,7 @@ function viewPurchases() {
     ${list.length ? `<div class="table-wrap"><table class="tbl">
       <thead><tr><th>${esc(t('date'))}</th><th>${esc(t('supplier'))}</th><th class="r">${esc(t('total'))}</th><th class="r">${esc(t('paid'))}</th><th class="r">${esc(t('due'))}</th><th class="c">${esc(t('actions'))}</th></tr></thead>
       <tbody>${list.map(p => `<tr>
-        <td>${esc((p.date || '').slice(0, 10))}</td><td>${esc(p.partyName || '—')}</td>
+        <td>${esc(dateKey(p.date))}</td><td>${esc(p.partyName || '—')}</td>
         <td class="r">${esc(hideAmt(p.total))}</td><td class="r">${esc(hideAmt(p.paid))}</td>
         <td class="r ${p.total - p.paid > 0 ? 'danger-text' : ''}">${esc(hideAmt(p.total - p.paid))}</td>
         <td class="c">${p.total - p.paid > 0 ? `<button class="btn tiny" data-act="payPartyDue" data-id="${p.partyId}">${esc(t('payDue'))}</button>` : '✅'}</td>
@@ -2355,7 +2554,7 @@ function viewPurchases() {
 /* ================= PARTIES ================= */
 function viewParties() {
   const tab = S.partyTab || 'customer';
-  const list = q.parties(tab);
+  const list = q.parties(tab).map(p => Object.assign({}, p, { due: partyDue(p) }));
   return `${pageHead(t('parties'), t('partyCategories'),
     `<button class="btn" data-act="partyModal" data-type="${tab}">➕ ${esc(tab === 'supplier' ? t('addSupplier') : t('addCustomer'))}</button>`)}
   <div class="tabs">
@@ -2396,7 +2595,7 @@ function partyModal(id, type) {
         <option value="">— ${esc(t('selectCategory'))} —</option>
         ${q.categories(typ).map(c => `<option value="${esc(c.name)}" ${p && p.category === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
       </select></div>
-    <div><label class="lbl">${esc(t('openingBalance'))}</label><input class="inp" name="due" inputmode="decimal" value="${p ? p.due || 0 : 0}"></div>
+    <div><label class="lbl">${esc(t('openingBalance'))}</label><input class="inp" name="due" inputmode="decimal" value="${p ? Number(p.openingDue || 0) : 0}"></div>
     <p class="hint">${esc(t('phoneContactsNote'))}</p>
   </form>`, `<button class="btn ghost" data-act="closeModal">${t('cancel')}</button>
     <button class="btn" id="saveParty">${t('save')}</button>`);
@@ -2411,7 +2610,7 @@ function partyModal(id, type) {
   document.getElementById('saveParty').onclick = () => {
     const f = new FormData(document.getElementById('partyForm'));
     if (!f.get('name')) return toast(t('required'), 'err');
-    const data = { businessId: bizId(), type: f.get('type'), name: String(f.get('name')).trim(), mobile: String(f.get('mobile') || ''), address: String(f.get('address') || ''), category: String(f.get('category') || ''), due: Number(f.get('due') || 0) };
+    const data = { businessId: bizId(), type: f.get('type'), name: String(f.get('name')).trim(), mobile: String(f.get('mobile') || ''), address: String(f.get('address') || ''), category: String(f.get('category') || ''), openingDue: Number(f.get('due') || 0) };
     if (p) Object.assign(p, data);
     else {
       const dup = DB.parties.find(x => x.businessId === bizId() && x.type === data.type &&
@@ -2419,6 +2618,7 @@ function partyModal(id, type) {
       if (dup) Object.assign(dup, data);
       else DB.parties.push(Object.assign({ id: uid('pt'), createdAt: nowISO() }, data));
     }
+    DB.parties.forEach(syncPartyDue);
     dbSave(); closeModal(); render(); toast(t('partySaved'));
   };
 }
@@ -2560,16 +2760,21 @@ function paySaleDueModal(id) {
     <p>${esc(t('dueAmount'))}: <b>৳${money(saleDue(s))}</b></p>
     <div><label class="lbl">${esc(t('amount'))}</label><input class="inp" name="amount" inputmode="decimal" value="${saleDue(s).toFixed(2)}"></div>
     <div><label class="lbl">${esc(t('paymentAccount'))}</label><select class="inp" name="accountId">
-      <option value="">— ${esc(t('none'))} —</option>${accts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+      ${accountOptions(accts)}</select></div>
   </form>`, `<button class="btn ghost" data-act="closeModal">${t('cancel')}</button>
     <button class="btn" id="savePay">${t('confirm')}</button>`);
   document.getElementById('savePay').onclick = () => {
     const f = new FormData(document.getElementById('payForm'));
-    const amt = Math.min(Number(f.get('amount')), saleDue(s));
+    const raw = Number(f.get('amount'));
+    if (!raw || raw <= 0) return toast(t('required'), 'err');
+    const amt = Math.min(raw, saleDue(s));
     if (!amt) return;
     s.paid = Number(s.paid) + amt;
     addTx(bizId(), f.get('accountId'), 'in', amt, s.invoiceNo, t('payDue'));
-    dbSave(); closeModal(); render(); toast(t('saved'));
+    /* keep the customer's party ledger in step with the invoice */
+    const p = partyOfSale(s);
+    if (p) { if (!s.partyId) s.partyId = p.id; syncPartyDue(p); }
+    dbSave(); closeModal(); render(); toast(t('saved') + ' — ' + money(amt));
   };
 }
 
@@ -2615,8 +2820,7 @@ function returnModal(saleId) {
       <td class="c"><input class="inp sm" name="rq${i}" inputmode="decimal" value="0" style="width:80px"></td>
       <td class="r">${money(it.price)}</td></tr>`).join('')}</tbody></table></div>
     <div><label class="lbl">${esc(t('refund'))} — ${esc(t('paymentFrom'))}</label>
-      <select class="inp" name="accountId"><option value="">— ${esc(t('none'))} —</option>
-      ${accts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+      <select class="inp" name="accountId">${accountOptions(accts)}</select></div>
     <div><label class="lbl">${esc(t('reason'))}</label><input class="inp" name="reason"></div>
   </form>`, `<button class="btn ghost" data-act="closeModal">${t('cancel')}</button>
     <button class="btn" id="saveRet">${t('save')}</button>`, { wide: true });
@@ -2629,9 +2833,16 @@ function returnModal(saleId) {
     });
     if (!items.length) return toast(t('required'), 'err');
     const total = items.reduce((a, i) => a + i.qty * i.price, 0);
+    const dueBefore = saleDue(s);
     DB.returns.push({ id: uid('r'), businessId: bizId(), saleId: s.id, invoiceNo: s.invoiceNo, customerName: s.customerName, items, total, accountId: f.get('accountId'), reason: f.get('reason'), date: nowISO(), userId: SESSION.userId });
     items.forEach(i => { const p = DB.products.find(x => x.id === i.productId); if (p) p.stock = Number(p.stock) + Number(i.qty); });
-    addTx(bizId(), f.get('accountId'), 'out', total, s.invoiceNo, t('refund'));
+    /* goods coming back first cancel what the customer still owes on that bill;
+       only the leftover is handed back as cash */
+    s.returned = Number(s.returned || 0) + total;
+    const refundCash = Math.max(0, total - dueBefore);
+    if (refundCash > 0) addTx(bizId(), f.get('accountId'), 'out', refundCash, s.invoiceNo, t('refund'));
+    const cust = partyOfSale(s);
+    if (cust) { if (!s.partyId) s.partyId = cust.id; syncPartyDue(cust); }
     dbSave(); closeModal(); render(); toast(t('returnSaved'));
   };
 }
@@ -2653,8 +2864,7 @@ function supplierReturnModal(purchaseId) {
       <td class="c"><input class="inp sm" name="rq${i}" inputmode="decimal" value="0" style="width:80px"></td>
       <td class="r">${money(it.cost)}</td></tr>`).join('')}</tbody></table></div>
     <div><label class="lbl">${esc(t('refund'))} — ${esc(t('paymentTo'))}</label>
-      <select class="inp" name="accountId"><option value="">— ${esc(t('none'))} —</option>
-      ${accts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+      <select class="inp" name="accountId">${accountOptions(accts)}</select></div>
     <div><label class="lbl">${esc(t('reason'))}</label><input class="inp" name="reason"></div>
   </form>`, `<button class="btn ghost" data-act="closeModal">${t('cancel')}</button>
     <button class="btn" id="saveSupRet">${t('save')}</button>`, { wide: true });
@@ -2667,9 +2877,14 @@ function supplierReturnModal(purchaseId) {
     });
     if (!items.length) return toast(t('required'), 'err');
     const total = items.reduce((a, i) => a + i.qty * i.price, 0);
+    const dueBefore = Math.max(0, Number(p.total) - Number(p.paid) - Number(p.returned || 0));
     DB.returns.push({ id: uid('r'), businessId: bizId(), kind: 'supplier', purchaseId: p.id, invoiceNo: p.invoiceNo, supplierName: p.supplierName, items, total, accountId: f.get('accountId'), reason: f.get('reason'), date: nowISO(), userId: SESSION.userId });
     items.forEach(i => { const pr = DB.products.find(x => x.id === i.productId); if (pr) pr.stock = Math.max(0, Number(pr.stock) - Number(i.qty)); });
-    addTx(bizId(), f.get('accountId'), 'in', total, p.invoiceNo, t('supplierReturn'));
+    p.returned = Number(p.returned || 0) + total;
+    const refundIn = Math.max(0, total - dueBefore);
+    if (refundIn > 0) addTx(bizId(), f.get('accountId'), 'in', refundIn, p.invoiceNo, t('supplierReturn'));
+    const sup = DB.parties.find(x => x.id === p.partyId);
+    if (sup) syncPartyDue(sup);
     dbSave(); closeModal(); render(); toast(t('returnSaved'));
   };
 }
@@ -2748,7 +2963,7 @@ function entryModal(type) {
 function viewReports() {
   const from = S.repFrom || todayStr().slice(0, 8) + '01';
   const to = S.repTo || todayStr();
-  const inRange = d => { const x = (d || '').slice(0, 10); return x >= from && x <= to; };
+  const inRange = d => { const x = dateKey(d); return x >= from && x <= to; };
   const sales = q.sales().filter(s => inRange(s.date));
   const purchases = q.purchases().filter(p => inRange(p.date));
   const returns = q.returns().filter(r => inRange(r.date));
@@ -2756,8 +2971,9 @@ function viewReports() {
   const totalProfit = sales.reduce((a, s) => a + s.items.reduce((b, it) => b + (Number(it.price) - Number(it.cost || 0)) * Number(it.qty), 0), 0);
   const totalPurch = purchases.reduce((a, p) => a + Number(p.total), 0);
   const totalRet = returns.reduce((a, r) => a + Number(r.total), 0);
-  const recv = q.sales().reduce((a, s) => a + saleDue(s), 0);
-  const pay = q.parties('supplier').reduce((a, p) => a + Number(p.due || 0), 0);
+  const recv = q.sales().reduce((a, s) => a + saleDue(s), 0) +
+    q.parties('customer').reduce((a, p) => a + Number(p.openingDue || 0), 0);
+  const pay = q.parties('supplier').reduce((a, p) => a + partyDue(p), 0);
   const payMap = {};
   sales.forEach(s => { const k = s.paymentLabel || t('none'); payMap[k] = (payMap[k] || 0) + Number(s.paid); });
   const prodMap = {};
@@ -3060,6 +3276,18 @@ function bindShell() {
   document.querySelectorAll('[data-act="purCost"]').forEach(s => {
     s.onchange = () => { S.purchaseRows[Number(s.dataset.i)].cost = Number(s.value || 0); render(); };
   });
+  /* keep the purchase form values in state so re-renders never wipe them */
+  const pf = S.purForm || (S.purForm = {});
+  const bindPur = (id, key, ev) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el[ev] = () => { pf[key] = el.value; if (key === 'paid') pf.paidTouched = true; };
+  };
+  bindPur('purParty', 'partyId', 'onchange');
+  bindPur('purDate', 'date', 'onchange');
+  bindPur('purAccount', 'accountId', 'onchange');
+  bindPur('purPaid', 'paid', 'oninput');
+  bindPur('purDueDate', 'dueDate', 'onchange');
 }
 
 /* ---------- global click ---------- */
@@ -3085,10 +3313,34 @@ document.addEventListener('click', e => {
     logout() { confirmDialog(t('logoutConfirm'), () => { SESSION = { userId: null, businessId: null }; saveSession(); clearLive(); S.view = 'dashboard'; S.cart = []; AUTH_VIEW = 'login'; closeModal(); render(); }); },
 
     productModal() { productModal(id); },
-    delProduct() { confirmDialog(t('confirmDelete'), () => { DB.products = DB.products.filter(x => x.id !== id); dbSave(); render(); toast(t('deleted')); }); },
+    delProduct() {
+      const p = DB.products.find(x => x.id === id);
+      if (!p) return;
+      confirmDialog(t('confirmDelete'), () => {
+        const snapshot = Object.assign({}, p);
+        p.archived = true; p.archivedAt = nowISO();
+        dbSave(); render();
+        toastUndo(t('deleted') + ' \u2014 ' + p.name, LANG === 'bn' ? 'ফিরিয়ে আনুন' : 'Undo', () => {
+          const cur = DB.products.find(x => x.id === snapshot.id);
+          if (cur) { delete cur.archived; delete cur.archivedAt; }
+          else DB.products.push(snapshot);
+          dbSave(); render(); toast(t('updated'));
+        });
+      });
+    },
     stickerModal() { stickerModal(id); },
     adjustStock() { adjustStockModal(id); },
-    scanProduct() { openScanner(code => { const f = document.getElementById('pBarcode'); if (f) f.value = code; }); },
+    scanProduct() { openScanner(code => {
+      const f = document.getElementById('pBarcode');
+      if (f) {
+        f.value = code;
+        f.dispatchEvent(new Event('input', { bubbles: true }));
+        f.focus();
+        toast(t('barcode') + ': ' + code);
+      } else {
+        toast(t('barcode') + ': ' + code);
+      }
+    }); },
     pickProdImg() { pickImage(d => { const f = document.getElementById('pImage'); if (f) f.value = d; const pv = document.getElementById('pImgPrev'); if (pv) pv.innerHTML = `<img src="${d}">`; }); },
     addCatQuick() { catModal(true, el.dataset.type || 'product'); },
 
@@ -3104,7 +3356,17 @@ document.addEventListener('click', e => {
 
     partyTab() { S.partyTab = el.dataset.tab; render(); },
     partyModal() { partyModal(id, el.dataset.type); },
-    delParty() { confirmDialog(t('confirmDelete'), () => { DB.parties = DB.parties.filter(x => x.id !== id); dbSave(); render(); toast(t('deleted')); }); },
+    delParty() {
+      const p = DB.parties.find(x => x.id === id);
+      if (!p) return;
+      confirmDialog(t('confirmDelete'), () => {
+        const idx = DB.parties.indexOf(p);
+        DB.parties.splice(idx, 1); dbSave(); render();
+        toastUndo(t('deleted') + ' \u2014 ' + p.name, LANG === 'bn' ? 'ফিরিয়ে আনুন' : 'Undo', () => {
+          DB.parties.splice(idx, 0, p); dbSave(); render(); toast(t('updated'));
+        });
+      });
+    },
     payPartyDue() { payPartyModal(id); },
     pickContactParty() { pickContact(c => { const f = document.getElementById('partyForm'); if (!f) return; f.name.value = c.name || ''; f.mobile.value = c.tel || ''; }); },
 
@@ -3124,7 +3386,17 @@ document.addEventListener('click', e => {
     supplierReturnPick() { supplierReturnPickModal(); },
     supplierReturnModal() { supplierReturnModal(id); },
     entryModal() { entryModal(el.dataset.type); },
-    delEntry() { confirmDialog(t('confirmDelete'), () => { DB.entries = DB.entries.filter(x => x.id !== id); dbSave(); render(); toast(t('deleted')); }); },
+    delEntry() {
+      const e0 = DB.entries.find(x => x.id === id);
+      if (!e0) return;
+      confirmDialog(t('confirmDelete'), () => {
+        const idx = DB.entries.indexOf(e0);
+        DB.entries.splice(idx, 1); dbSave(); render();
+        toastUndo(t('deleted'), LANG === 'bn' ? 'ফিরিয়ে আনুন' : 'Undo', () => {
+          DB.entries.splice(idx, 0, e0); dbSave(); render(); toast(t('updated'));
+        });
+      });
+    },
 
     applyReport() { S.repFrom = document.getElementById('repFrom').value; S.repTo = document.getElementById('repTo').value; render(); },
     csvReport() { exportSalesCsv(); },
@@ -3173,7 +3445,11 @@ function addToCart(pid) {
   if (Number(p.stock) <= 0) return toast(t('outOfStock'), 'warn');
   const ex = S.cart.find(c => c.productId === pid);
   if (ex) { ex.qty = Number(ex.qty) + 1; ex.price = cartLinePrice(ex); }
-  else S.cart.push({ productId: pid, name: p.name, qty: 1, unit: p.unit, price: Number(p.retailPrice), cost: Number(p.costPrice || 0) });
+  else {
+    const line = { productId: pid, name: p.name, qty: 1, unit: p.unit, price: Number(p.retailPrice), cost: Number(p.costPrice || 0) };
+    line.price = cartLinePrice(line);   // honour wholesaleMinQty from the very first add
+    S.cart.push(line);
+  }
   render();
 }
 
@@ -3198,7 +3474,8 @@ function manualContact(cb) {
 function doCheckout() {
   if (!S.cart.length) return;
   const accId = (document.getElementById('cartAccount') || {}).value || '';
-  const paid = Number((document.getElementById('cartPaid') || {}).value || 0);
+  const paidRaw = String((document.getElementById('cartPaid') || {}).value || '0').trim();
+  const paid = Number(paidRaw);
   const dueDate = (document.getElementById('cartDueDate') || {}).value || '';
   const name = (document.getElementById('custName') || {}).value || '';
   const mobile = (document.getElementById('custMobile') || {}).value || '';
@@ -3208,7 +3485,11 @@ function doCheckout() {
     if (!p || Number(p.stock) < Number(it.qty)) return toast(`${t('insufficientStock')}: ${it.name}`, 'err');
   }
   const tot = cartTotals();
+  if (!isFinite(paid) || paid < 0) return toast(t('paid') + ': ' + t('required'), 'err');
   if (paid > tot.total) return toast(t('error') + ': ' + t('paid'), 'err');
+  /* a credit sale must be tied to a customer, otherwise the due would vanish */
+  if (tot.total - paid > 0 && !name.trim() && !mobile.trim())
+    return toast(t('customer') + ': ' + t('required'), 'err');
   const acc = DB.accounts.find(a => a.id === accId);
   const sale = {
     id: uid('s'), businessId: bizId(), invoiceNo: invoiceNo(), date: nowISO(),
@@ -3223,8 +3504,10 @@ function doCheckout() {
   if (accId && paid > 0) addTx(bizId(), accId, 'in', paid, sale.invoiceNo, t('sales'));
   if (name || mobile) {
     let c = DB.parties.find(x => x.businessId === bizId() && x.type === 'customer' && ((mobile && x.mobile === mobile) || (!mobile && x.name === name)));
-    if (!c) { c = { id: uid('pt'), businessId: bizId(), type: 'customer', name: name || mobile, mobile, address, due: 0, createdAt: nowISO() }; DB.parties.push(c); }
-    c.due = Number(c.due || 0) + Math.max(0, tot.total - paid);
+    if (!c) { c = { id: uid('pt'), businessId: bizId(), type: 'customer', name: name || mobile, mobile, address, openingDue: 0, createdAt: nowISO() }; DB.parties.push(c); }
+    else if (address && !c.address) c.address = address;
+    sale.partyId = c.id;
+    syncPartyDue(c);
   }
   dbSave();
   S.cart = []; S.cartDiscountPct = 0; S.cartPaid = undefined; S.cartDueDate = ''; S.cartCustomer = {};
@@ -3239,12 +3522,13 @@ function doCheckout() {
 function savePurchase() {
   const rows = (S.purchaseRows || []).filter(r => r.productId && Number(r.qty) > 0);
   if (!rows.length) return toast(t('required'), 'err');
-  const partyId = (document.getElementById('purParty') || {}).value || '';
+  const pf = S.purForm || {};
+  const partyId = pf.partyId || (document.getElementById('purParty') || {}).value || '';
   const party = DB.parties.find(x => x.id === partyId);
-  const accId = (document.getElementById('purAccount') || {}).value || '';
-  const paid = Number((document.getElementById('purPaid') || {}).value || 0);
-  const dueDate = (document.getElementById('purDueDate') || {}).value || '';
-  const date = (document.getElementById('purDate') || {}).value || todayStr();
+  const accId = pf.accountId || (document.getElementById('purAccount') || {}).value || '';
+  const paid = Number(pf.paidTouched ? pf.paid : ((document.getElementById('purPaid') || {}).value || 0)) || 0;
+  const dueDate = pf.dueDate || (document.getElementById('purDueDate') || {}).value || '';
+  const date = pf.date || (document.getElementById('purDate') || {}).value || todayStr();
   const total = rows.reduce((a, r) => a + Number(r.qty) * Number(r.cost), 0);
   const pur = {
     id: uid('pu'), businessId: bizId(), partyId, partyName: party ? party.name : '',
@@ -3254,30 +3538,47 @@ function savePurchase() {
   DB.purchases.push(pur);
   rows.forEach(r => { const p = DB.products.find(x => x.id === r.productId); if (p) { p.stock = Number(p.stock) + Number(r.qty); if (Number(r.cost) > 0) p.costPrice = Number(r.cost); } });
   if (accId && paid > 0) addTx(bizId(), accId, 'out', paid, 'PUR-' + pur.id.slice(-5), t('purchases'));
-  if (party && total - paid > 0) party.due = Number(party.due || 0) + (total - paid);
+  if (party) syncPartyDue(party);
   S.purchaseRows = [];
+  S.purForm = { partyId: '', date: todayStr(), accountId: '', paid: '', dueDate: '', paidTouched: false };
   dbSave(); render(); toast(t('purchaseSaved'));
 }
 
 function payPartyModal(partyId) {
-  const p = DB.parties.find(x => x.id === partyId); if (!p) return;
+  const p = DB.parties.find(x => x.id === partyId);
+  if (!p) return toast(t('noData'), 'err');
   const accts = q.accounts();
   const isSup = p.type === 'supplier';
+  const due = partyDue(p);
   modal((isSup ? t('payPayment') : t('receivePayment')) + ' — ' + p.name, `<form id="ppForm" class="form-grid">
-    <p>${esc(t('dueAmount'))}: <b>৳${money(p.due || 0)}</b></p>
-    <div><label class="lbl">${esc(t('amount'))}</label><input class="inp" name="amount" inputmode="decimal" value="${Number(p.due || 0).toFixed(2)}"></div>
+    <p>${esc(t('dueAmount'))}: <b>৳${money(due)}</b></p>
+    <div><label class="lbl">${esc(t('amount'))}</label><input class="inp" name="amount" inputmode="decimal" value="${due.toFixed(2)}"></div>
     <div><label class="lbl">${esc(isSup ? t('paymentFrom') : t('paymentTo'))}</label>
-      <select class="inp" name="accountId"><option value="">— ${esc(t('none'))} —</option>
-      ${accts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+      <select class="inp" name="accountId">${accountOptions(accts)}</select></div>
     <div><label class="lbl">${esc(t('note'))}</label><input class="inp" name="note"></div>
   </form>`, `<button class="btn ghost" data-act="closeModal">${t('cancel')}</button><button class="btn" id="ppOk">${t('confirm')}</button>`);
   document.getElementById('ppOk').onclick = () => {
     const f = new FormData(document.getElementById('ppForm'));
-    const amt = Math.min(Number(f.get('amount')), Number(p.due || 0));
-    if (!amt) return;
-    p.due = Number(p.due || 0) - amt;
-    addTx(bizId(), f.get('accountId'), isSup ? 'out' : 'in', amt, 'PARTY', f.get('note') || p.name);
-    dbSave(); closeModal(); render(); toast(t('saved'));
+    const raw = Number(f.get('amount'));
+    if (!raw || raw <= 0) return toast(t('required'), 'err');
+    const amt = Math.min(raw, due);
+    if (!amt) return toast(t('dueAmount') + ': 0', 'warn');
+    let remaining = amt;
+    /* settle this party's bills oldest-first, so the invoice due matches too */
+    const bills = isSup ? partyPurchases(p) : partySales(p);
+    bills.forEach(b => {
+      if (remaining <= 0) return;
+      const left = Math.max(0, Number(b.total) - Number(b.paid));
+      if (left <= 0) return;
+      const pay = Math.min(left, remaining);
+      b.paid = Number(b.paid || 0) + pay;
+      remaining = Number((remaining - pay).toFixed(2));
+    });
+    /* anything left over goes against the opening balance */
+    if (remaining > 0) p.openingDue = Math.max(0, Number(p.openingDue || 0) - remaining);
+    addTx(bizId(), f.get('accountId'), isSup ? 'out' : 'in', amt, isSup ? 'PUR-PAY' : 'PARTY', f.get('note') || p.name);
+    syncPartyDue(p);
+    dbSave(); closeModal(); render(); toast(t('saved') + ' — ' + money(amt));
   };
 }
 
@@ -3290,7 +3591,10 @@ function adjustStockModal(pid) {
   </form>`, `<button class="btn ghost" data-act="closeModal">${t('cancel')}</button><button class="btn" id="adjOk">${t('save')}</button>`);
   document.getElementById('adjOk').onclick = () => {
     const v = Number(document.getElementById('adjForm').qty.value || 0);
-    p.stock = Number(p.stock) + v; dbSave(); closeModal(); render(); toast(t('updated'));
+    if (!isFinite(v) || v === 0) return toast(t('required'), 'err');
+    const next = Number(p.stock) + v;
+    if (next < 0) return toast(LANG === 'bn' ? 'স্টক শূন্যের নিচে যেতে পারে না' : 'Stock cannot go below zero', 'err');
+    p.stock = next; dbSave(); closeModal(); render(); toast(t('updated'));
   };
 }
 
@@ -3653,7 +3957,44 @@ try {
     '<p style="line-height:1.6">The app could not start. Open <b>index.html</b> directly in Chrome/Safari, or use the hosted link.</p>' +
     '<pre style="white-space:pre-wrap;background:#f4f6fb;padding:12px;border-radius:10px;font-size:12px">' + String((e && e.message) || e) + '</pre></div>';
 }
-try { if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function(){}); } catch (e) {}
+/* ---- PWA registration + "new version available" prompt ---- */
+(function () {
+  if (!('serviceWorker' in navigator) || location.protocol.indexOf('http') !== 0) return;
+
+  function showUpdateBar() {
+    if (document.getElementById('sw-update-bar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'sw-update-bar';
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;display:flex;' +
+      'align-items:center;gap:12px;padding:12px 14px;border-radius:14px;color:#fff;font:600 14px/1.4 system-ui,sans-serif;' +
+      'background:linear-gradient(120deg,#4a4ae0,#7a5cf5 60%,#12b8c9 140%);box-shadow:0 14px 34px -14px rgba(30,30,90,.75);' +
+      'max-width:520px;margin:0 auto';
+    bar.innerHTML = '<span style="flex:1">নতুন ভার্সন পাওয়া গেছে। আপডেট করতে রিফ্রেশ করুন।</span>' +
+      '<button id="sw-update-go" style="flex:0 0 auto;border:0;border-radius:10px;padding:9px 16px;font:800 13px system-ui;' +
+      'background:#fff;color:#3b3bd0;cursor:pointer">রিফ্রেশ</button>' +
+      '<button id="sw-update-x" aria-label="close" style="flex:0 0 auto;border:0;background:transparent;color:#fff;' +
+      'font:700 18px system-ui;cursor:pointer;opacity:.8">×</button>';
+    document.body.appendChild(bar);
+    document.getElementById('sw-update-go').onclick = function () { location.reload(); };
+    document.getElementById('sw-update-x').onclick = function () { bar.remove(); };
+  }
+
+  var hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (hadController) showUpdateBar();      // an update replaced the old worker
+    hadController = true;
+  });
+
+  navigator.serviceWorker.register('sw.js').then(function (reg) {
+    function check() { try { reg.update(); } catch (e) {} }
+    check();
+    setInterval(check, 30 * 60 * 1000);                       // every 30 min
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') check();     // on tab focus
+    });
+    window.addEventListener('online', check);
+  }).catch(function () {});
+})();
 window.addEventListener('online', function(){ toast('Online \u2014 data synced locally'); });
 
 </script>
